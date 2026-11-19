@@ -77,40 +77,28 @@ public class OpenDocListener implements Listener, TGActionInterceptor {
 	@Override
 	public boolean intercept(String id, TGActionContext actionContext) throws TGActionException {
 		boolean handled = false;
-		if (id.equals(TGReadURLAction.NAME)) {
-			// Remove interceptor - startup detection phase is over.
-			// Do NOT call disconnect(): the SWT listener must stay registered so that
-			// files opened from Finder while the app is running continue to work.
-			// Schedule via executeLater for the same reason disconnect() does:
-			// removeInterceptor cannot safely modify the interceptors list while it is
-			// being iterated (we are currently inside intercept()), and processEvents()
-			// must run on the UI thread after the interceptor has been removed.
-			//
-			// After processEvents() runs it drains eventsText:
-			//   - Java-arg launch: eventsText is empty → no-op, harmless.
-			//   - Race condition (reopenLastFiles fired before TGLoadTemplateAction was
-			//     intercepted): eventsText contains the CLI file → opened correctly.
+		if (id.equals(TGReadURLAction.NAME) || id.equals(TGLoadTemplateAction.NAME)) {
 			TGSynchronizer.getInstance(this.context).executeLater(new Runnable() {
+				// asynchronously: get out of interceptor current execution
 				public void run() {
+					// nothing more to be intercepted, remove interceptor
 					TGActionManager.getInstance(OpenDocListener.this.context).removeInterceptor(OpenDocListener.this);
-					OpenDocListener.this.processEvents();
+					// After interceptor is removed, restart the same action with the relevant actionContext
+					// and with an additional "onFinish" handler, so that after action is processed the swt listener becomes enabled
+					TGActionProcessor tgActionProcessor = new TGActionProcessor(OpenDocListener.this.context, id);
+					if (id == TGLoadTemplateAction.NAME) {
+						tgActionProcessor.setAttribute(TGDocumentListAttributes.ATTRIBUTE_UNWANTED, true);
+					} else {
+						tgActionProcessor.setAttribute(TGReadURLAction.ATTRIBUTE_LIST_URLS, actionContext.getAttribute(TGReadURLAction.ATTRIBUTE_LIST_URLS));
+					}
+					tgActionProcessor.setOnFinish(new Runnable() {
+						public void run() {
+							OpenDocListener.this.processEvents();
+						}
+					});
+					tgActionProcessor.process();
 				}
 			});
-			// and let action be processed normally
-		}
-		else if (id.equals(TGLoadTemplateAction.NAME)) {
-			// nothing more to be intercepted
-			TGActionManager.getInstance(OpenDocListener.this.context).removeInterceptor(OpenDocListener.this);
-			// TuxGuitar was launched without any argument
-			// Wait for action to be fully executed, then enable processing of events
-			TGActionProcessor tgActionProcessor = new TGActionProcessor(this.context, TGLoadTemplateAction.NAME);
-			tgActionProcessor.setAttribute(TGDocumentListAttributes.ATTRIBUTE_UNWANTED, true);
-			tgActionProcessor.setOnFinish(new Runnable() {
-				public void run() {
-					OpenDocListener.this.processEvents();
-				}
-			});
-			tgActionProcessor.process();
 			handled = true;
 		}
 		return handled;
