@@ -46,7 +46,7 @@ jobs:
     # tar to preserve executable permissions, upload-artifact does not keep them
     - name: Pack app
       run: tar --directory=desktop/build-scripts/tuxguitar-macosx-swt-cocoa/target -czf tuxguitar-9.99-SNAPSHOT-macosx-${{ env.BUILD_ARCH }}-swt-cocoa.app.tar.gz tuxguitar-9.99-SNAPSHOT-macosx-${{ env.BUILD_ARCH }}-swt-cocoa.app
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v5
       with:
         name: Package-MacOS-${{ matrix.os }}
         path: tuxguitar-9.99-SNAPSHOT-macosx-${{ env.BUILD_ARCH }}-swt-cocoa.app.tar.gz

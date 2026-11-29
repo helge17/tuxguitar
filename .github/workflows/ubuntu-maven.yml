@@ -39,7 +39,7 @@ jobs:
       run: rm common/TuxGuitar-lib/src/test/resources/tunings.xml && cp common/resources/tunings/tunings.xml common/TuxGuitar-lib/src/test/resources/
     - name: Build with Maven
       run: cd desktop/build-scripts/tuxguitar-linux-swt-deb && mvn -e clean verify -P native-modules
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v5
       with:
         name: Package-Ubuntu
         path: desktop/build-scripts/tuxguitar-linux-swt-deb/target/tuxguitar-9.99-SNAPSHOT-linux-swt.deb
