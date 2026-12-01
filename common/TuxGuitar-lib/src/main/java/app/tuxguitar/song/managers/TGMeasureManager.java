@@ -1339,25 +1339,27 @@ public class TGMeasureManager {
 				current = getNextRestVoice(measure.getBeats(), current);
 			}
 			while (current != null) {
-				long mPreciseStart = measure.getPreciseStart();
-				long posInMeasure = current.getBeat().getPreciseStart() - mPreciseStart;
-				targetPreciseLength = current.getDuration().getPreciseTime();
-				boolean aligned = (posInMeasure % targetPreciseLength == 0);
-				if (aligned) {
-					targetPreciseLength = null;
-				} else {
-					// try to split
-					int value = current.getDuration().getValue();
-					while (!aligned && (value < TGDuration.SHORTEST)) {
-						value *= 2;
-						targetPreciseLength /= 2;
-						aligned = (posInMeasure % targetPreciseLength == 0);
-					}
+				if (current.isRestVoice()) {
+					long mPreciseStart = measure.getPreciseStart();
+					long posInMeasure = current.getBeat().getPreciseStart() - mPreciseStart;
+					targetPreciseLength = current.getDuration().getPreciseTime();
+					boolean aligned = (posInMeasure % targetPreciseLength == 0);
 					if (aligned) {
-						// it's possible to split the rest so it becomes aligned
-						// get out of while loop to proceed
-						done = false;
-						break;
+						targetPreciseLength = null;
+					} else {
+						// try to split
+						int value = current.getDuration().getValue();
+						while (!aligned && (value < TGDuration.SHORTEST)) {
+							value *= 2;
+							targetPreciseLength /= 2;
+							aligned = (posInMeasure % targetPreciseLength == 0);
+						}
+						if (aligned) {
+							// it's possible to split the rest so it becomes aligned
+							// get out of while loop to proceed
+							done = false;
+							break;
+						}
 					}
 				}
 				current = getNextVoice(measure.getBeats(), current.getBeat(), voiceIndex);
