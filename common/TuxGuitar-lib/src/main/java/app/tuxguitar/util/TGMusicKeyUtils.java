@@ -11,6 +11,7 @@ import app.tuxguitar.song.models.TGScale;
  * - conversion from note name and octave to note pitch
  * - evaluation of presence of alterations, accidentals
  * - addition of interval to note
+ * - from keySignature to scales names (major/minor)
  *
  * Conventions:
  * - note "index" is an integer in the range [0..6], 0=C, 1=D, 2=E, 3=F, 4=G, 5=A, 6=B
@@ -49,6 +50,14 @@ public class TGMusicKeyUtils {
 	private static final int[] sharps = {3,0,4,1,5,2,6};
 	// notes names per index
 	private static final String[] names = {"C","D","E","F","G","A","B"};
+
+	// key signature historic representation: coded as an integer, 0 = natural, 1-7 = 1 to 7 sharps, 8-15 = 1 to 7 flats
+	private static String minorScales[] = { "A",	// natural
+											"E", "B", "F#", "C#", "G#", "D#", "A#",	// 1 to 7 sharps
+											"D", "G", "C" , "F" , "Bb", "Eb", "Ab"};	// 1 to 7 flats
+	private static String majorScales[] = { "C",	// natural
+											"G" , "D" , "A" , "E" , "B" , "F#", "C#",	// 1 to 7 sharps
+											"F", "Bb", "Eb", "Ab", "Db", "Gb", "Cb"};	// 1 to 7 flats
 
 	// accidentals
 	public static final int NONE = 0;
@@ -311,6 +320,25 @@ public class TGMusicKeyUtils {
 			}
 		}
 		return bestKeySignature;
+	}
+
+	// from key signature to scale name
+	public static String getMinorScaleName(int keySignature) {
+		try {
+			return minorScales[keySignature];
+		} catch (Throwable e) {
+			e.printStackTrace();
+		}
+		return null;
+	}
+
+	public static String getMajorScaleName(int keySignature) {
+		try {
+			return majorScales[keySignature];
+		} catch (Throwable e) {
+			e.printStackTrace();
+		}
+		return null;
 	}
 
 }
