@@ -3,7 +3,6 @@ package app.tuxguitar.app.util;
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.ui.UIFactory;
 import app.tuxguitar.ui.event.UIFocusEvent;
-import app.tuxguitar.ui.event.UIFocusGainedListener;
 import app.tuxguitar.ui.event.UIFocusLostListener;
 import app.tuxguitar.ui.event.UISelectionEvent;
 import app.tuxguitar.ui.event.UISelectionListener;
@@ -13,38 +12,23 @@ import app.tuxguitar.ui.widget.UILabel;
 import app.tuxguitar.ui.widget.UILegendPanel;
 import app.tuxguitar.ui.widget.UISpinner;
 import app.tuxguitar.ui.widget.UIWindow;
-import app.tuxguitar.util.TGContext;
-import app.tuxguitar.util.TGSynchronizer;
 
 // panel with "measures: from/to", to be re-used in dialogs
 // implements consistency check between "from" and "to" fields
 
-public class TGMeasureRangePanel implements Runnable {
-	private final static long FOCUS_LOSS_TIMEOUT_MS = 50;
+public class TGMeasureRangePanel {
 
 	private UILegendPanel panel;
 	private UISpinner fromSpinner;
 	private UISpinner toSpinner;
 	private UIButton firstMeasureButton;
 	private UIButton lastMeasureButton;
-	private int from;
-	private int to;
 	private int nbMeasures;
 	private TGMeasureRangeDialogUpdater updater;
-	private boolean fromHasFocus;
-	private boolean toHasFocus;
-	private boolean fromHadFocus;
-	private long startTime;
-	private boolean waitingForFocus;
-	private Object mutex = new Object();
-	private TGContext context;
 
 	public TGMeasureRangePanel(UIWindow parent, UIFactory uiFactory, int nbMeasures, int from, int to,
-			TGMeasureRangeDialogUpdater updater, TGContext context) {
+			TGMeasureRangeDialogUpdater updater) {
 		this.updater = updater;
-		this.from = from;
-		this.to = to;
-		this.context = context;
 		this.nbMeasures = nbMeasures;
 
 		UITableLayout rangeLayout = new UITableLayout();
@@ -65,28 +49,13 @@ public class TGMeasureRangePanel implements Runnable {
 		this.fromSpinner.addSelectionListener(new UISelectionListener() {
 			@Override
 			public void onSelect(UISelectionEvent event) {
-				TGMeasureRangePanel.this.from = TGMeasureRangePanel.this.fromSpinner.getValue();
-				TGMeasureRangePanel.this.firstMeasureButton.setEnabled(TGMeasureRangePanel.this.from != 1);
-				if (TGMeasureRangePanel.this.updater != null) {
-					TGMeasureRangePanel.this.updater.update(getFrom(), getTo());
-				}
-			}
-		});
-		this.fromSpinner.addFocusGainedListener(new UIFocusGainedListener() {
-			@Override
-			public void onFocusGained(UIFocusEvent event) {
-				TGMeasureRangePanel.this.fromHasFocus = true;
-				TGMeasureRangePanel.this.updateFocusStatus();
+				TGMeasureRangePanel.this.update();
 			}
 		});
 		this.fromSpinner.addFocusLostListener(new UIFocusLostListener() {
 			@Override
 			public void onFocusLost(UIFocusEvent event) {
-				if (TGMeasureRangePanel.this.fromHasFocus) {
-					TGMeasureRangePanel.this.fromHasFocus = false;
-					TGMeasureRangePanel.this.fromHadFocus = true;
-					TGMeasureRangePanel.this.updateFocusStatus();
-				}
+				TGMeasureRangePanel.this.update(TGMeasureRangePanel.this.fromSpinner);
 			}
 		});
 
@@ -103,29 +72,13 @@ public class TGMeasureRangePanel implements Runnable {
 		this.toSpinner.addSelectionListener(new UISelectionListener() {
 			@Override
 			public void onSelect(UISelectionEvent event) {
-				TGMeasureRangePanel.this.to = TGMeasureRangePanel.this.toSpinner.getValue();
-				TGMeasureRangePanel.this.lastMeasureButton
-						.setEnabled(TGMeasureRangePanel.this.to != TGMeasureRangePanel.this.nbMeasures);
-				if (TGMeasureRangePanel.this.updater != null) {
-					TGMeasureRangePanel.this.updater.update(getFrom(), getTo());
-				}
-			}
-		});
-		this.toSpinner.addFocusGainedListener(new UIFocusGainedListener() {
-			@Override
-			public void onFocusGained(UIFocusEvent event) {
-				TGMeasureRangePanel.this.toHasFocus = true;
-				TGMeasureRangePanel.this.updateFocusStatus();
+				TGMeasureRangePanel.this.update();
 			}
 		});
 		this.toSpinner.addFocusLostListener(new UIFocusLostListener() {
 			@Override
 			public void onFocusLost(UIFocusEvent event) {
-				if (TGMeasureRangePanel.this.toHasFocus) {
-					TGMeasureRangePanel.this.toHasFocus = false;
-					TGMeasureRangePanel.this.fromHadFocus = false;
-					TGMeasureRangePanel.this.updateFocusStatus();
-				}
+				TGMeasureRangePanel.this.update(TGMeasureRangePanel.this.toSpinner);
 			}
 		});
 
@@ -154,71 +107,43 @@ public class TGMeasureRangePanel implements Runnable {
 	}
 
 	public int getFrom() {
-		return this.from;
+		return this.fromSpinner.getValue();
 	}
 
 	public int getTo() {
-		return this.to;
+		return this.toSpinner.getValue();
 	}
 
-	private void updateFocusStatus() {
-		if (this.fromHasFocus || this.toHasFocus) {
-			// stop waiting, from or to has the focus
-			synchronized (this.mutex) {
-				this.waitingForFocus = false;
-				this.mutex.notifyAll();
-			}
-		} else {
-			// focus lost by one spinner, wait a bit to see if the other spinner gains focus
-			synchronized (this.mutex) {
-				if (!this.waitingForFocus) {
-					this.waitingForFocus = true;
-					// Start the thread
-					Thread thread = new Thread(this);
-					thread.start();
-				}
-				this.startTime = System.currentTimeMillis();
-				// notify the thread
-				this.mutex.notifyAll();
-			}
+	private void update() {
+		this.firstMeasureButton.setEnabled(getFrom() != 1);
+		this.lastMeasureButton.setEnabled(getTo() != nbMeasures);
+		if (this.updater != null) {
+			this.updater.update(getFrom(), getTo());
 		}
 	}
 
-	@Override
-	public void run() {
-		try {
-			synchronized (this.mutex) {
-				long timeToWait = ((this.startTime + FOCUS_LOSS_TIMEOUT_MS) - System.currentTimeMillis());
-				this.waitingForFocus = (timeToWait > 0);
-				if (this.waitingForFocus) {
-					this.mutex.wait(timeToWait);
-				}
-			}
-			if (this.waitingForFocus) {
-				// now, focus has been lost by both "from" and "to" spinners
-				if (this.from >= this.to) {
-					if (fromHadFocus) {
-						forceValues(to);
-					} else {
-						forceValues(from);
-					}
-				}
-			}
-		} catch (Throwable e) {
-			e.printStackTrace();
-		}
-	}
+	private void update(UISpinner lostFocusSpinner) {
+		UISpinner otherSpinner = (lostFocusSpinner == this.fromSpinner ? this.toSpinner : this.fromSpinner);
+		boolean updated = false;
 
-	private void forceValues(int value) {
-		TGSynchronizer.getInstance(context).executeLater(new Runnable() {
-			@Override
-			public void run() {
-				fromSpinner.setValue(value);
-				toSpinner.setValue(value);
-				if (TGMeasureRangePanel.this.updater != null) {
-					TGMeasureRangePanel.this.updater.update(value, value);
-				}
-			}
-		});
+		int clampedValue = (lostFocusSpinner.getValue() < 1 ? 1 : lostFocusSpinner.getValue());
+		clampedValue = (clampedValue > this.nbMeasures ? nbMeasures : clampedValue);
+		if (clampedValue != lostFocusSpinner.getValue()) {
+			lostFocusSpinner.setIgnoreEvents(true);
+			lostFocusSpinner.setValue(clampedValue);
+			lostFocusSpinner.setIgnoreEvents(false);
+			updated = true;
+		}
+
+		if (getFrom() > getTo()) {
+			otherSpinner.setIgnoreEvents(true);
+			otherSpinner.setValue(clampedValue);
+			otherSpinner.setIgnoreEvents(false);
+			updated = true;
+		}
+
+		if (updated) {
+			this.update();
+		}
 	}
 }

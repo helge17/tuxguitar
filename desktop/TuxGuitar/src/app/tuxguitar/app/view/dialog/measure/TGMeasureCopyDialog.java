@@ -58,7 +58,7 @@ public class TGMeasureCopyDialog implements TGMeasureRangeDialogUpdater{
 			from = header.getNumber();
 			to = header.getNumber();
 		}
-		this.measureRange = new TGMeasureRangePanel(dialog, uiFactory, measureCount, from, to, this, context.getContext());
+		this.measureRange = new TGMeasureRangePanel(dialog, uiFactory, measureCount, from, to, this);
 		UILegendPanel rangePanel = this.measureRange.getPanel();
 		rangePanel.setText(TuxGuitar.getProperty("edit.copy"));
 		dialogLayout.set(rangePanel, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
