@@ -65,7 +65,7 @@
 	<string name="action_transport_mode">演奏模式</string>
 	<string name="action_transport_set_loop_start">设置循环起点</string>
 	<string name="action_transport_set_loop_end">设置循环终点</string>
-	<!-- <string name="action_transport_highlight_played_beat"></string> -->
+	<string name="action_transport_highlight_played_beat">高亮当前播放拍</string>
 
 	<string name="action_go_up">上移</string>
 	<string name="action_go_down">下移</string>
@@ -105,7 +105,7 @@
 	<string name="action_measure_add">新增小节</string>
 	<string name="action_measure_clean">清除小节内容</string>
 	<string name="action_measure_remove">移除小节</string>
-	<!-- <string name="action_fix_voice"></string> -->
+	<string name="action_fix_voice">修复声部</string>
 
 	<string name="action_change_tied_note">连音</string>
 	<string name="action_clean_beat">清除内容</string>
@@ -136,16 +136,16 @@
 	<string name="action_set_duration_doubledotted">双附点</string>
 	<string name="action_set_duration_division_type">切分方式</string>
 
-	<!-- <string name="action_set_duration_division_type_1"></string> -->
-	<!-- <string name="action_set_duration_division_type_3"></string> -->
-	<!-- <string name="action_set_duration_division_type_5"></string> -->
-	<!-- <string name="action_set_duration_division_type_6"></string> -->
-	<!-- <string name="action_set_duration_division_type_7"></string> -->
-	<!-- <string name="action_set_duration_division_type_9"></string> -->
-	<!-- <string name="action_set_duration_division_type_10"></string> -->
-	<!-- <string name="action_set_duration_division_type_11"></string> -->
-	<!-- <string name="action_set_duration_division_type_12"></string> -->
-	<!-- <string name="action_set_duration_division_type_13"></string> -->
+	<string name="action_set_duration_division_type_1">不划分连音</string>
+	<string name="action_set_duration_division_type_3">3 - 三连音</string>
+	<string name="action_set_duration_division_type_5">5 - 五连音</string>
+	<string name="action_set_duration_division_type_6">6 - 六连音</string>
+	<string name="action_set_duration_division_type_7">7 - 七连音</string>
+	<string name="action_set_duration_division_type_9">9 - 九连音</string>
+	<string name="action_set_duration_division_type_10">10 - 十连音</string>
+	<string name="action_set_duration_division_type_11">11 - 十一连音</string>
+	<string name="action_set_duration_division_type_12">12 - 十二连音</string>
+	<string name="action_set_duration_division_type_13">13 - 十三连音</string>
 
 	<string name="action_set_velocity_ppp">最弱</string>
 	<string name="action_set_velocity_pp">极弱</string>
@@ -204,7 +204,7 @@
 	<!-- =================================================================== -->
 
 	<!-- <string name="storage_saf_file_format_chooser_title"></string> -->
-	<!-- <string name="storage_saf_assets_provider_title"></string> -->
+	<string name="storage_saf_assets_provider_title">示例乐曲</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= BROWSER ================================= -->
@@ -256,7 +256,7 @@
 	<!-- =================================================================== -->
 
 	<!-- Confirm dialog -->
-	<!-- <string name="confirm_dlg_title"></string> -->
+	<string name="confirm_dlg_title">确认</string>
 
 	<!-- Tempo dialog -->
 	<string name="tempo_dlg_title">改变速度</string>
@@ -460,8 +460,8 @@
 	<!-- <string name="pickstroke_dlg_title"></string> -->
 	<string name="pickstroke_dlg_direction_label">方向:</string>
 	<string name="pickstroke_dlg_direction_none">无装饰音</string>
-	<!-- <string name="pickstroke_dlg_direction_up"></string> -->
-	<!-- <string name="pickstroke_dlg_direction_down"></string> -->
+	<string name="pickstroke_dlg_direction_up">拨片上拨</string>
+	<string name="pickstroke_dlg_direction_down">拨片下拨</string>
 
 	<!-- Channels view -->
 	<string name="channel_list">乐器</string>
