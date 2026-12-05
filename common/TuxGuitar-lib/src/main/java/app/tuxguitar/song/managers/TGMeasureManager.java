@@ -1388,6 +1388,69 @@ public class TGMeasureManager {
 		}
 	}
 
+	// merge tied notes
+	// some arbitrary criteria applied: no dotted/double-dotted, merge whatever the alignment
+	public void mergeTies(TGMeasure measure) {
+		for( int v = 0 ; v < TGBeat.MAX_VOICES ; v ++ ){
+			mergeTies(measure, v);
+		}
+	}
+
+	private void mergeTies(TGMeasure measure, int voiceIndex) {
+		TGVoice current = null;
+		TGVoice previous = null;
+		boolean done = false;
+
+		while (!done) {
+			long targetPreciseLength = 0;
+			done = true;
+			current = getFirstVoice(measure.getBeats(), voiceIndex);
+			while (current != null) {
+				if (!current.isRestVoice()) {
+					// can merge?
+					if (previous != null) {
+						// all tied notes?
+						boolean canMerge = (current.countNotes() == previous.countNotes());
+						if (canMerge) {
+							for (TGNote pNote : previous.getNotes()) {
+								if (getSongManager().getTrackManager().getNextTiedNote(pNote) == null) {
+									canMerge = false;
+									break;
+								}
+							}
+						}
+						if (canMerge){
+							targetPreciseLength = previous.getDuration().getPreciseTime() + current.getDuration().getPreciseTime();
+							TGDuration merged = getSongManager().getFactory().newDuration();
+							try {
+								merged.setPreciseValue(targetPreciseLength);
+							} catch (IllegalArgumentException e) {
+								merged = null;
+							}
+							// some arbitrary criteria here
+							if ((merged != null) && !merged.isDotted() && !merged.isDoubleDotted()) {
+								done = false;
+								break;
+							}
+						}
+					}
+					previous = current;
+				} else {
+					// current is a rest
+					previous = null;
+				}
+				current = getNextVoice(measure.getBeats(), current.getBeat(), voiceIndex);
+			}
+
+			// shall previous and current be merged?
+			if (!done) {
+				previous.getDuration().setPreciseValue(targetPreciseLength);
+				removeVoice(current);
+				previous = null;
+			}
+		}
+	}
+
 	// checks if a measure is valid: all notes/rests in each voice are contiguous, all voices durations are OK
 	public List<TGMeasureError> getMeasureErrors(TGMeasure measure) {
 		List<TGMeasureError> list = new ArrayList<TGMeasureError>();
