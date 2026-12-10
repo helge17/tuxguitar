@@ -1,6 +1,9 @@
 package app.tuxguitar.app;
 
+import java.io.File;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 import app.tuxguitar.action.TGActionManager;
 import app.tuxguitar.app.action.TGActionAdapterManager;
@@ -12,6 +15,7 @@ import app.tuxguitar.app.action.impl.view.TGTogglePianoEditorAction;
 import app.tuxguitar.app.action.impl.view.TGToggleTransportDialogAction;
 import app.tuxguitar.app.document.TGDocumentListAttributes;
 import app.tuxguitar.app.document.TGDocumentListManager;
+import app.tuxguitar.app.helper.TGLastOpenFiles;
 import app.tuxguitar.app.synchronizer.TGSynchronizerControllerImpl;
 import app.tuxguitar.app.system.config.TGConfigKeys;
 import app.tuxguitar.app.system.config.TGConfigManager;
@@ -150,19 +154,32 @@ public class TuxGuitar {
 		// Priority 4 ----------------------------------------------//
 		TGWindow.getInstance(TuxGuitar.this.context).open();
 
-		this.startSong(url);
+		TGDocumentListManager.getInstance(this.context).findCurrentDocument().setUnwanted(true);
+		final List<URL> urlsToOpen = new ArrayList<>();
+		if (getConfig().getBooleanValue(TGConfigKeys.REOPEN_LAST_FILES_ON_STARTUP)) {
+			urlsToOpen.addAll(TGLastOpenFiles.getInstance(this.context).getURLs());
+		}
+		if (url != null && !urlsToOpen.contains(url)) {
+			try {
+				if (!TGFileUtils.isLocalFile(url) || new File(url.toURI()).exists()) {
+					urlsToOpen.add(url);
+				}
+			} catch (Exception e) {
+				// skip invalid URI
+			}
+		}
+		this.startSong(urlsToOpen);
 		this.setInitialized(true);
 	}
 
-	private void startSong(URL url){
+	private void startSong(List<URL> urlsToOpen){
 		TGDocumentListManager.getInstance(this.context).findCurrentDocument().setUnwanted(true);
-		if( url != null ){
+		if( (urlsToOpen != null) && !urlsToOpen.isEmpty()) {
 			TGActionProcessor tgActionProcessor = new TGActionProcessor(this.context, TGReadURLAction.NAME);
-			tgActionProcessor.setAttribute(TGReadURLAction.ATTRIBUTE_URL, url);
+			tgActionProcessor.setAttribute(TGReadURLAction.ATTRIBUTE_LIST_URLS, urlsToOpen);
 			tgActionProcessor.setAttribute(TGErrorHandler.class.getName(), new TGErrorHandler() {
 				public void handleError(Throwable throwable) {
 					startDefaultSong();
-
 					TGErrorManager.getInstance(getContext()).handleError(throwable);
 				}
 			});

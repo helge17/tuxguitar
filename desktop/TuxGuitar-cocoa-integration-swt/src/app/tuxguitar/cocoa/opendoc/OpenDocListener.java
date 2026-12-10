@@ -41,7 +41,7 @@ import java.util.List;
 public class OpenDocListener implements Listener, TGActionInterceptor {
 
 	private List<String> eventsText;
-	private boolean enabled;
+	private volatile boolean enabled;
 	private TGContext context;
 
 	public OpenDocListener(TGContext context) throws TGPluginException {
@@ -77,24 +77,28 @@ public class OpenDocListener implements Listener, TGActionInterceptor {
 	@Override
 	public boolean intercept(String id, TGActionContext actionContext) throws TGActionException {
 		boolean handled = false;
-		if (id.equals(TGReadURLAction.NAME)) {
-			// TuxGuitar was launched with an argument. SWT events will never be received
-			disconnect();
-			// and let action be processed normally
-		}
-		else if (id.equals(TGLoadTemplateAction.NAME)) {
-			// nothing more to be intercepted
-			TGActionManager.getInstance(OpenDocListener.this.context).removeInterceptor(OpenDocListener.this);
-			// TuxGuitar was launched without any argument
-			// Wait for action to be fully executed, then enable processing of events
-			TGActionProcessor tgActionProcessor = new TGActionProcessor(this.context, TGLoadTemplateAction.NAME);
-			tgActionProcessor.setAttribute(TGDocumentListAttributes.ATTRIBUTE_UNWANTED, true);
-			tgActionProcessor.setOnFinish(new Runnable() {
+		if (id.equals(TGReadURLAction.NAME) || id.equals(TGLoadTemplateAction.NAME)) {
+			TGSynchronizer.getInstance(this.context).executeLater(new Runnable() {
+				// asynchronously: get out of interceptor current execution
 				public void run() {
-					OpenDocListener.this.processEvents();
+					// nothing more to be intercepted, remove interceptor
+					TGActionManager.getInstance(OpenDocListener.this.context).removeInterceptor(OpenDocListener.this);
+					// After interceptor is removed, restart the same action with the relevant actionContext
+					// and with an additional "onFinish" handler, so that after action is processed the swt listener becomes enabled
+					TGActionProcessor tgActionProcessor = new TGActionProcessor(OpenDocListener.this.context, id);
+					if (id == TGLoadTemplateAction.NAME) {
+						tgActionProcessor.setAttribute(TGDocumentListAttributes.ATTRIBUTE_UNWANTED, true);
+					} else {
+						tgActionProcessor.setAttribute(TGReadURLAction.ATTRIBUTE_LIST_URLS, actionContext.getAttribute(TGReadURLAction.ATTRIBUTE_LIST_URLS));
+					}
+					tgActionProcessor.setOnFinish(new Runnable() {
+						public void run() {
+							OpenDocListener.this.processEvents();
+						}
+					});
+					tgActionProcessor.process();
 				}
 			});
-			tgActionProcessor.process();
 			handled = true;
 		}
 		return handled;
