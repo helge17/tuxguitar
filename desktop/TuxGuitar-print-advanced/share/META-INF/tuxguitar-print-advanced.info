@@ -1,0 +1,5 @@
+### Plugin Information ###
+plugin.name=Advanced print
+plugin.description=Adds page header and footer templates, configurable margins, page numbering, watermark and multiple tracks per page to the print and print preview functions.
+plugin.author=Koala4343-Z
+plugin.version=1.0
