@@ -43,6 +43,7 @@
 		<module>../../TuxGuitar-awt-graphics</module>
 		<module>../../../common/TuxGuitar-pdf</module>
 		<module>../../TuxGuitar-pdf-ui</module>
+		<module>../../TuxGuitar-print-advanced</module>
 		<module>../../../common/TuxGuitar-ptb</module>
 		<module>../../TuxGuitar-tef</module>
 		<module>../../TuxGuitar-tuner</module>
@@ -284,6 +285,12 @@
 									<artifactId>tuxguitar-pdf-ui</artifactId>
 									<destFileName>tuxguitar-pdf-ui.jar</destFileName>
 									<outputDirectory>${project.build.directory}/${project.finalName}/Contents/MacOS/share/plugins</outputDirectory>
+								</artifactItem>
+								<artifactItem>
+									<groupId>${project.groupId}</groupId>
+									<artifactId>tuxguitar-print-advanced</artifactId>
+									<destFileName>tuxguitar-print-advanced.jar</destFileName>
+									<outputDirectory>${project.build.directory}/${project.finalName}/share/plugins</outputDirectory>
 								</artifactItem>
 								<artifactItem>
 									<groupId>${project.groupId}</groupId>
