@@ -25,10 +25,21 @@ public class TGMeasureRangePanel {
 	private UIButton lastMeasureButton;
 	private int nbMeasures;
 	private TGMeasureRangeDialogUpdater updater;
+	private UIButton buttonOK;
 
 	public TGMeasureRangePanel(UIWindow parent, UIFactory uiFactory, int nbMeasures, int from, int to,
+			UIButton buttonOK) {
+		this(parent, uiFactory, nbMeasures, from, to, null, buttonOK);
+	}
+	public TGMeasureRangePanel(UIWindow parent, UIFactory uiFactory, int nbMeasures, int from, int to,
 			TGMeasureRangeDialogUpdater updater) {
+		this(parent, uiFactory, nbMeasures, from, to, updater, null);
+	}
+
+	private TGMeasureRangePanel(UIWindow parent, UIFactory uiFactory, int nbMeasures, int from, int to,
+			TGMeasureRangeDialogUpdater updater, UIButton buttonOK) {
 		this.updater = updater;
+		this.buttonOK = buttonOK;
 		this.nbMeasures = nbMeasures;
 
 		UITableLayout rangeLayout = new UITableLayout();
@@ -120,6 +131,9 @@ public class TGMeasureRangePanel {
 		if (this.updater != null) {
 			this.updater.update(getFrom(), getTo());
 		}
+		if (this.buttonOK != null) {
+			this.buttonOK.setEnabled(getFrom() <= getTo());
+		}
 	}
 
 	private void update(UISpinner lostFocusSpinner) {
@@ -145,5 +159,12 @@ public class TGMeasureRangePanel {
 		if (updated) {
 			this.update();
 		}
+	}
+
+	public void setEnabled(boolean enabled) {
+		this.fromSpinner.setEnabled(enabled);
+		this.firstMeasureButton.setEnabled(enabled);
+		this.toSpinner.setEnabled(enabled);
+		this.lastMeasureButton.setEnabled(enabled);
 	}
 }
