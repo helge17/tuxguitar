@@ -2,6 +2,7 @@ package app.tuxguitar.app.view.dialog.measure;
 
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.ui.TGApplication;
+import app.tuxguitar.app.util.TGMeasureRangePanel;
 import app.tuxguitar.app.view.component.tab.TablatureEditor;
 import app.tuxguitar.app.view.controller.TGViewContext;
 import app.tuxguitar.app.view.util.TGDialogUtil;
@@ -16,10 +17,8 @@ import app.tuxguitar.ui.event.UISelectionEvent;
 import app.tuxguitar.ui.event.UISelectionListener;
 import app.tuxguitar.ui.layout.UITableLayout;
 import app.tuxguitar.ui.widget.UIButton;
-import app.tuxguitar.ui.widget.UILabel;
 import app.tuxguitar.ui.widget.UILegendPanel;
 import app.tuxguitar.ui.widget.UIPanel;
-import app.tuxguitar.ui.widget.UISpinner;
 import app.tuxguitar.ui.widget.UIWindow;
 import app.tuxguitar.util.TGBeatRange;
 import app.tuxguitar.util.TGContext;
@@ -40,19 +39,12 @@ public class TGMeasureCleanDialog {
 		dialog.setLayout(dialogLayout);
 		dialog.setText(TuxGuitar.getProperty("measure.clean"));
 
-		//----------------------------------------------------------------------
-		UITableLayout rangeLayout = new UITableLayout();
-		UILegendPanel range = uiFactory.createLegendPanel(dialog);
-		range.setLayout(rangeLayout);
-		range.setText(TuxGuitar.getProperty("measure.clean"));
-		dialogLayout.set(range, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
+		//----------------- measure range ---------------------------
+		// need to create OK button before measure range panel
+		UIPanel buttons = uiFactory.createPanel(dialog, false);
+		UIButton buttonOK = uiFactory.createButton(buttons);
 
 		int measureCount = song.countMeasureHeaders();
-
-		UILabel fromLabel = uiFactory.createLabel(range);
-		fromLabel.setText(TuxGuitar.getProperty("edit.from") + ":");
-		rangeLayout.set(fromLabel, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, true);
-
 		int from;
 		int to;
 		if (beats!=null && !beats.isEmpty()) {
@@ -62,63 +54,22 @@ public class TGMeasureCleanDialog {
 			from = header.getNumber();
 			to = header.getNumber();
 		}
-
-		final UISpinner fromSpinner = uiFactory.createSpinner(range);
-		fromSpinner.setMinimum(1);
-		fromSpinner.setMaximum(measureCount);
-		fromSpinner.setValue(from);
-		rangeLayout.set(fromSpinner, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 180f, null, null);
-
-		UILabel toLabel = uiFactory.createLabel(range);
-		toLabel.setText(TuxGuitar.getProperty("edit.to") + ":");
-		rangeLayout.set(toLabel, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, true);
-
-		final UISpinner toSpinner = uiFactory.createSpinner(range);
-		toSpinner.setMinimum(1);
-		toSpinner.setMaximum(measureCount);
-		toSpinner.setValue(to);
-		rangeLayout.set(toSpinner, 2, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 180f, null, null);
-
-		final int minSelection = 1;
-		final int maxSelection = track.countMeasures();
-
-		fromSpinner.addSelectionListener(new UISelectionListener() {
-			public void onSelect(UISelectionEvent event) {
-				int fromSelection = fromSpinner.getValue();
-				int toSelection = toSpinner.getValue();
-
-				if(fromSelection < minSelection){
-					fromSpinner.setValue(minSelection);
-				}else if(fromSelection > toSelection){
-					fromSpinner.setValue(toSelection);
-				}
-			}
-		});
-		toSpinner.addSelectionListener(new UISelectionListener() {
-			public void onSelect(UISelectionEvent event) {
-				int toSelection = toSpinner.getValue();
-				int fromSelection = fromSpinner.getValue();
-				if(toSelection < fromSelection){
-					toSpinner.setValue(fromSelection);
-				}else if(toSelection > maxSelection){
-					toSpinner.setValue(maxSelection);
-				}
-			}
-		});
+		TGMeasureRangePanel measureRange = new TGMeasureRangePanel(dialog, uiFactory, measureCount, from, to, buttonOK);
+		UILegendPanel rangePanel = measureRange.getPanel();
+		rangePanel.setText(TuxGuitar.getProperty("measure.clean"));
+		dialogLayout.set(rangePanel, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
 		//------------------BUTTONS--------------------------
 		UITableLayout buttonsLayout = new UITableLayout(0f);
-		UIPanel buttons = uiFactory.createPanel(dialog, false);
 		buttons.setLayout(buttonsLayout);
 		dialogLayout.set(buttons, 2, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true);
 
-		UIButton buttonOK = uiFactory.createButton(buttons);
 		buttonOK.setText(TuxGuitar.getProperty("ok"));
 		buttonOK.setDefaultButton();
 		buttonOK.addSelectionListener(new UISelectionListener() {
 			public void onSelect(UISelectionEvent event) {
 				TablatureEditor.getInstance(context.getContext()).getTablature().getSelector().clearSelection();
-				processAction(context.getContext(), track, fromSpinner.getValue(), toSpinner.getValue());
+				processAction(context.getContext(), track, measureRange.getFrom(), measureRange.getTo());
 				dialog.dispose();
 			}
 		});
