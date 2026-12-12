@@ -56,7 +56,7 @@ public class TGMeasureRangePanel {
 		this.fromSpinner.setMaximum(nbMeasures);
 		this.fromSpinner.setValue(from);
 		rangeLayout.set(this.fromSpinner, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1,
-				180f, null, null);
+				110f, null, null);
 		this.fromSpinner.addSelectionListener(new UISelectionListener() {
 			@Override
 			public void onSelect(UISelectionEvent event) {
@@ -79,7 +79,7 @@ public class TGMeasureRangePanel {
 		this.toSpinner.setMaximum(nbMeasures);
 		this.toSpinner.setValue(to);
 		rangeLayout.set(this.toSpinner, 2, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1,
-				180f, null, null);
+				110f, null, null);
 		this.toSpinner.addSelectionListener(new UISelectionListener() {
 			@Override
 			public void onSelect(UISelectionEvent event) {
