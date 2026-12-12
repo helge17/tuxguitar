@@ -100,6 +100,7 @@ public class TGMeasureRangePanel {
 		this.firstMeasureButton.addSelectionListener(new UISelectionListener() {
 			public void onSelect(UISelectionEvent event) {
 				TGMeasureRangePanel.this.fromSpinner.setValue(1);
+				TGMeasureRangePanel.this.update();
 			}
 		});
 		this.lastMeasureButton = uiFactory.createButton(panel);
@@ -108,6 +109,7 @@ public class TGMeasureRangePanel {
 		this.lastMeasureButton.addSelectionListener(new UISelectionListener() {
 			public void onSelect(UISelectionEvent event) {
 				TGMeasureRangePanel.this.toSpinner.setValue(nbMeasures);
+				TGMeasureRangePanel.this.update();
 			}
 		});
 		this.fromSpinner.setFocus();
