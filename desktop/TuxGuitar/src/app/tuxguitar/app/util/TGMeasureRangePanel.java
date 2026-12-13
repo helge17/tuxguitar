@@ -112,6 +112,7 @@ public class TGMeasureRangePanel {
 				TGMeasureRangePanel.this.update();
 			}
 		});
+		this.update();
 		this.fromSpinner.setFocus();
 	}
 
