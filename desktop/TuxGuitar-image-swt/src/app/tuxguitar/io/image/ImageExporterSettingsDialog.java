@@ -4,6 +4,7 @@ import java.io.File;
 
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.ui.TGApplication;
+import app.tuxguitar.app.util.TGMeasureRangePanel;
 import app.tuxguitar.app.view.main.TGWindow;
 import app.tuxguitar.app.view.util.TGDialogUtil;
 import app.tuxguitar.document.TGDocumentContextAttributes;
@@ -24,7 +25,6 @@ import app.tuxguitar.ui.widget.UILabel;
 import app.tuxguitar.ui.widget.UILegendPanel;
 import app.tuxguitar.ui.widget.UIPanel;
 import app.tuxguitar.ui.widget.UISelectItem;
-import app.tuxguitar.ui.widget.UISpinner;
 import app.tuxguitar.ui.widget.UIWindow;
 import app.tuxguitar.util.TGContext;
 
@@ -85,58 +85,16 @@ public class ImageExporterSettingsDialog {
 		trackLayout.set(tracks, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
 		//------------------MEASURE RANGE------------------
-		UITableLayout rangeLayout = new UITableLayout();
-		UILegendPanel range = uiFactory.createLegendPanel(dialog);
-		range.setLayout(rangeLayout);
-		range.setText(TuxGuitar.getProperty("print.range"));
-		dialogLayout.set(range, 3, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 300f, null, null);
+		// need to create OK button before measure range panel
+		UIPanel buttons = uiFactory.createPanel(dialog, false);
+		UIButton buttonOK = uiFactory.createButton(buttons);
 
-		final int minSelection = 1;
-		final int maxSelection = song.countMeasureHeaders();
+		final int measureCount = song.countMeasureHeaders();
+		TGMeasureRangePanel measureRange = new TGMeasureRangePanel(dialog, uiFactory, measureCount, 1, measureCount, buttonOK);
+		UILegendPanel rangePanel = measureRange.getPanel();
+		rangePanel.setText(TuxGuitar.getProperty("print.range"));
+		dialogLayout.set(rangePanel, 3, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 300f, null, null);
 
-		UILabel fromLabel = uiFactory.createLabel(range);
-		fromLabel.setText(TuxGuitar.getProperty("edit.from") + ":");
-		rangeLayout.set(fromLabel, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, true);
-
-		final UISpinner fromSpinner = uiFactory.createSpinner(range);
-		fromSpinner.setMaximum(maxSelection);
-		fromSpinner.setMinimum(minSelection);
-		fromSpinner.setValue(minSelection);
-		rangeLayout.set(fromSpinner, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 60f, null, null);
-
-		UILabel toLabel = uiFactory.createLabel(range);
-		toLabel.setText(TuxGuitar.getProperty("edit.to") + ":");
-		rangeLayout.set(toLabel, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, true);
-
-		final UISpinner toSpinner = uiFactory.createSpinner(range);
-		toSpinner.setMinimum(minSelection);
-		toSpinner.setMaximum(maxSelection);
-		toSpinner.setValue(maxSelection);
-		rangeLayout.set(toSpinner, 2, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 60f, null, null);
-
-		fromSpinner.addSelectionListener(new UISelectionListener() {
-			public void onSelect(UISelectionEvent event) {
-				int fromSelection = fromSpinner.getValue();
-				int toSelection = toSpinner.getValue();
-
-				if(fromSelection < minSelection){
-					fromSpinner.setValue(minSelection);
-				}else if(fromSelection > toSelection){
-					fromSpinner.setValue(toSelection);
-				}
-			}
-		});
-		toSpinner.addSelectionListener(new UISelectionListener() {
-			public void onSelect(UISelectionEvent event) {
-				int toSelection = toSpinner.getValue();
-				int fromSelection = fromSpinner.getValue();
-				if(toSelection < fromSelection){
-					toSpinner.setValue(fromSelection);
-				}else if(toSelection > maxSelection){
-					toSpinner.setValue(maxSelection);
-				}
-			}
-		});
 		//------------------CHECK OPTIONS--------------------
 		UITableLayout optionsLayout = new UITableLayout();
 		UILegendPanel options = uiFactory.createLegendPanel(dialog);
@@ -186,11 +144,9 @@ public class ImageExporterSettingsDialog {
 
 		//------------------BUTTONS--------------------------
 		UITableLayout buttonsLayout = new UITableLayout(0f);
-		UIPanel buttons = uiFactory.createPanel(dialog, false);
 		buttons.setLayout(buttonsLayout);
 		dialogLayout.set(buttons, 5, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true);
 
-		UIButton buttonOK = uiFactory.createButton(buttons);
 		buttonOK.setText(TuxGuitar.getProperty("ok"));
 		buttonOK.setDefaultButton();
 		buttonOK.addSelectionListener(new UISelectionListener() {
@@ -212,8 +168,8 @@ public class ImageExporterSettingsDialog {
 				style |= (chordDiagramEnabled.isSelected() ? TGLayout.DISPLAY_CHORD_DIAGRAM : 0);
 				style |= (blackAndWhite.isSelected() ? TGLayout.DISPLAY_MODE_BLACK_WHITE : 0);
 				styles.setTrackNumber(trackNumber);
-				styles.setFromMeasure(fromSpinner.getValue());
-				styles.setToMeasure(toSpinner.getValue());
+				styles.setFromMeasure(measureRange.getFrom());
+				styles.setToMeasure(measureRange.getTo());
 				styles.setStyle(style);
 
 				dialog.dispose();

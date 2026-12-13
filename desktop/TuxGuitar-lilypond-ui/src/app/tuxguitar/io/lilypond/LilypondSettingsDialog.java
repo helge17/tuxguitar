@@ -2,6 +2,7 @@ package app.tuxguitar.io.lilypond;
 
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.ui.TGApplication;
+import app.tuxguitar.app.util.TGMeasureRangePanel;
 import app.tuxguitar.app.view.main.TGWindow;
 import app.tuxguitar.app.view.util.TGDialogUtil;
 import app.tuxguitar.song.models.TGSong;
@@ -16,7 +17,6 @@ import app.tuxguitar.ui.widget.UILabel;
 import app.tuxguitar.ui.widget.UILegendPanel;
 import app.tuxguitar.ui.widget.UIPanel;
 import app.tuxguitar.ui.widget.UISelectItem;
-import app.tuxguitar.ui.widget.UISpinner;
 import app.tuxguitar.ui.widget.UITextField;
 import app.tuxguitar.ui.widget.UIWindow;
 import app.tuxguitar.util.TGContext;
@@ -76,58 +76,15 @@ public class LilypondSettingsDialog {
 		trackLayout.set(trackAllCheck, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, true, false, 1, 2);
 
 		//------------------MEASURE RANGE------------------
-		UITableLayout measureRangeLayout = new UITableLayout();
-		UILegendPanel measureRange = uiFactory.createLegendPanel(columnLeft);
-		measureRange.setLayout(measureRangeLayout);
-		measureRange.setText(TuxGuitar.getProperty("lilypond.options.measure-range.tip"));
-		columnLeftLayout.set(measureRange, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
+		// need to create OK button before measure range panel
+		UIPanel buttons = uiFactory.createPanel(dialog, false);
+		UIButton buttonOK = uiFactory.createButton(buttons);
 
-		final int minSelection = 1;
 		final int maxSelection = this.song.countMeasureHeaders();
-
-		UILabel measureFromLabel = uiFactory.createLabel(measureRange);
-		measureFromLabel.setText(TuxGuitar.getProperty("lilypond.options.measure-range.from") + ":");
-		measureRangeLayout.set(measureFromLabel, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, false);
-
-		final UISpinner measureFromSpinner = uiFactory.createSpinner(measureRange);
-		measureFromSpinner.setMaximum(maxSelection);
-		measureFromSpinner.setMinimum(minSelection);
-		measureFromSpinner.setValue(minSelection);
-		measureRangeLayout.set(measureFromSpinner, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, true, false, 1, 1, 60f, null, null);
-
-		UILabel measureToLabel = uiFactory.createLabel(measureRange);
-		measureToLabel.setText(TuxGuitar.getProperty("lilypond.options.measure-range.to") + ":");
-		measureRangeLayout.set(measureToLabel, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, false);
-
-		final UISpinner measureToSpinner = uiFactory.createSpinner(measureRange);
-		measureToSpinner.setMinimum(minSelection);
-		measureToSpinner.setMaximum(maxSelection);
-		measureToSpinner.setValue(maxSelection);
-		measureRangeLayout.set(measureToSpinner, 2, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, true, false, 1, 1, 60f, null, null);
-
-		measureFromSpinner.addSelectionListener(new UISelectionListener() {
-			public void onSelect(UISelectionEvent event) {
-				int fromSelection = measureFromSpinner.getValue();
-				int toSelection = measureToSpinner.getValue();
-
-				if(fromSelection < minSelection){
-					measureFromSpinner.setValue(minSelection);
-				}else if(fromSelection > toSelection){
-					measureFromSpinner.setValue(toSelection);
-				}
-			}
-		});
-		measureToSpinner.addSelectionListener(new UISelectionListener() {
-			public void onSelect(UISelectionEvent event) {
-				int toSelection = measureToSpinner.getValue();
-				int fromSelection = measureFromSpinner.getValue();
-				if(toSelection < fromSelection){
-					measureToSpinner.setValue(fromSelection);
-				}else if(toSelection > maxSelection){
-					measureToSpinner.setValue(maxSelection);
-				}
-			}
-		});
+		TGMeasureRangePanel measureRange = new TGMeasureRangePanel(dialog, uiFactory, maxSelection, 1, maxSelection, buttonOK);
+		UILegendPanel rangePanel = measureRange.getPanel();
+		rangePanel.setText(TuxGuitar.getProperty("lilypond.options.measure-range.tip"));
+		dialogLayout.set(rangePanel, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
 		//------------------VERSION OPTIONS------------------
 		UITableLayout versionLayout = new UITableLayout();
@@ -208,11 +165,9 @@ public class LilypondSettingsDialog {
 
 		//------------------BUTTONS--------------------------
 		UITableLayout buttonsLayout = new UITableLayout(0f);
-		UIPanel buttons = uiFactory.createPanel(dialog, false);
 		buttons.setLayout(buttonsLayout);
 		dialogLayout.set(buttons, 2, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true, 1, 2);
 
-		UIButton buttonOK = uiFactory.createButton(buttons);
 		buttonOK.setText(TuxGuitar.getProperty("ok"));
 		buttonOK.setDefaultButton();
 		buttonOK.addSelectionListener(new UISelectionListener() {
@@ -222,8 +177,8 @@ public class LilypondSettingsDialog {
 				settings.setTrack(trackAllCheck.isSelected() || selectedTrack == null ? LilypondSettings.ALL_TRACKS : selectedTrack);
 				settings.setTrackGroupEnabled( trackAllCheck.isSelected()? trackGroupCheck.isSelected() : false);
 				settings.setTrackNameEnabled( trackNameCheck.isSelected() );
-				settings.setMeasureFrom(measureFromSpinner.getValue());
-				settings.setMeasureTo(measureToSpinner.getValue());
+				settings.setMeasureFrom(measureRange.getFrom());
+				settings.setMeasureTo(measureRange.getTo());
 				settings.setScoreEnabled(scoreCheck.isSelected());
 				settings.setTablatureEnabled(tablatureCheck.isSelected());
 				settings.setChordDiagramEnabled(chordDiagramsCheck.isSelected());
@@ -236,7 +191,7 @@ public class LilypondSettingsDialog {
 				onSuccess.run();
 			}
 		});
-		buttonsLayout.set(buttonOK, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 80f, 25f, null);
+		buttonsLayout.set(buttonOK, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_BOTTOM, true, true, 1, 1, 80f, 25f, null);
 
 		UIButton buttonCancel = uiFactory.createButton(buttons);
 		buttonCancel.setText(TuxGuitar.getProperty("cancel"));
@@ -245,7 +200,7 @@ public class LilypondSettingsDialog {
 				dialog.dispose();
 			}
 		});
-		buttonsLayout.set(buttonCancel, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 80f, 25f, null);
+		buttonsLayout.set(buttonCancel, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_BOTTOM, true, true, 1, 1, 80f, 25f, null);
 		buttonsLayout.set(buttonCancel, UITableLayout.MARGIN_RIGHT, 0f);
 
 		TGDialogUtil.openDialog(dialog, TGDialogUtil.OPEN_STYLE_CENTER | TGDialogUtil.OPEN_STYLE_PACK);

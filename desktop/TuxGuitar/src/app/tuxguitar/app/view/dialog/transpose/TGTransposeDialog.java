@@ -3,6 +3,7 @@ package app.tuxguitar.app.view.dialog.transpose;
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.action.impl.tools.TGTransposeAction;
 import app.tuxguitar.app.ui.TGApplication;
+import app.tuxguitar.app.util.TGMeasureRangePanel;
 import app.tuxguitar.app.view.controller.TGViewContext;
 import app.tuxguitar.app.view.util.TGDialogUtil;
 import app.tuxguitar.document.TGDocumentContextAttributes;
@@ -27,8 +28,7 @@ public class TGTransposeDialog {
 
 	private static final int TRANSPOSITION_SEMITONES = 12;
 	private UIRadioButton applyToMeasureRangeButton;
-	private UIDropDownSelect<Integer> measuresFrom;
-	private UIDropDownSelect<Integer> measuresTo;
+	private TGMeasureRangePanel measureRange;
 
 	public void show(final TGViewContext context) {
 		final UIFactory uiFactory = TGApplication.getInstance(context.getContext()).getFactory();
@@ -126,76 +126,28 @@ public class TGTransposeDialog {
 		optionsLayout.set(tryKeepStringButton, 6, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 		
 		//-----------------MEASURES SELECTION------------------------
-		UITableLayout measuresLayout = new UITableLayout();
-		UILegendPanel measuresPanel = uiFactory.createLegendPanel(dialog);
-		measuresPanel.setLayout(measuresLayout);
-		measuresPanel.setText(TuxGuitar.getProperty("tools.transpose.measures"));
-		dialogLayout.set(measuresPanel, 3, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
-		
-		UILabel measuresLabelFrom = uiFactory.createLabel(measuresPanel);
-		measuresLabelFrom.setText(TuxGuitar.getProperty("tools.transpose.measures-from"));
-		measuresLayout.set(measuresLabelFrom, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, true);
-		
-		this.measuresFrom = uiFactory.createDropDownSelect(measuresPanel);
-		for( int i = 1 ; i <= measureCount; i ++ ){
-			this.measuresFrom.addItem(new UISelectItem<Integer>(Integer.toString(i), i));
-			if ((i == fromMeasureNumber) || (this.measuresFrom.getSelectedValue() == null) ) {
-				this.measuresFrom.setSelectedValue(i);
-			}
-		}
-		this.measuresFrom.addSelectionListener(new UISelectionListener() {
-			@Override
-			public void onSelect(UISelectionEvent event) {
-				if ((measuresFrom.getSelectedValue() != null) && (measuresTo.getSelectedValue() != null)
-						&& (measuresFrom.getSelectedValue() > measuresTo.getSelectedValue())) {
-					measuresTo.setSelectedValue(measuresFrom.getSelectedValue());
-				}
-			}
-		});
-		measuresLayout.set(this.measuresFrom, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
+		// need to create OK button before measure range panel
+		UIPanel buttons = uiFactory.createPanel(dialog, false);
+		UIButton buttonOK = uiFactory.createButton(buttons);
 
-		UILabel measuresLabelTo = uiFactory.createLabel(measuresPanel);
-		measuresLabelTo.setText(TuxGuitar.getProperty("tools.transpose.measures-to"));
-		measuresLayout.set(measuresLabelTo, 1, 3, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_CENTER, false, true);
+		this.measureRange = new TGMeasureRangePanel(dialog, uiFactory, measureCount, fromMeasureNumber, toMeasureNumber, buttonOK);
+		UILegendPanel rangePanel = this.measureRange.getPanel();
+		rangePanel.setText(TuxGuitar.getProperty("tools.transpose.measures"));
+		dialogLayout.set(rangePanel, 3, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 		
-		this.measuresTo = uiFactory.createDropDownSelect(measuresPanel);
-		for( int i = 1; i <= measureCount; i ++ ){
-			this.measuresTo.addItem(new UISelectItem<Integer>(Integer.toString(i), i));
-			if (i == toMeasureNumber) {
-				this.measuresTo.setSelectedValue(i);
-			}
-			if (this.measuresTo.getSelectedValue() == null) {
-				this.measuresTo.setSelectedValue(measureCount);
-			}
-		}
-		this.measuresTo.addSelectionListener(new UISelectionListener() {
-			@Override
-			public void onSelect(UISelectionEvent event) {
-				if ((measuresFrom.getSelectedValue() != null) && (measuresTo.getSelectedValue() != null)
-						&& (measuresFrom.getSelectedValue() > measuresTo.getSelectedValue())) {
-					measuresFrom.setSelectedValue(measuresTo.getSelectedValue());
-				}
-			}
-		});
-		
-		measuresLayout.set(this.measuresTo, 1, 4, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
-
-
 		//------------------BUTTONS--------------------------
 		UITableLayout buttonsLayout = new UITableLayout(0f);
-		UIPanel buttons = uiFactory.createPanel(dialog, false);
 		buttons.setLayout(buttonsLayout);
 		dialogLayout.set(buttons, 4, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true);
 
-		UIButton buttonOK = uiFactory.createButton(buttons);
 		buttonOK.setText(TuxGuitar.getProperty("ok"));
 		buttonOK.setDefaultButton();
 		buttonOK.addSelectionListener(new UISelectionListener() {
 			public void onSelect(UISelectionEvent event) {
 				Integer transposition = transpositionCombo.getSelectedValue();
 				if( transposition != null ){
-					Integer from = measuresFrom.getSelectedValue();
-					Integer to = measuresTo.getSelectedValue();
+					Integer from = measureRange.getFrom();
+					Integer to = measureRange.getTo();
 					final boolean tryKeepString = tryKeepStringButton.isSelected();
 					final boolean applyToChords = applyToChordsButton.isSelected();
 					final boolean applyToAllTracks = applyToAllTracksButton.isSelected();
@@ -244,7 +196,6 @@ public class TGTransposeDialog {
 	}
 
 	private void updateOptions() {
-		this.measuresFrom.setEnabled(this.applyToMeasureRangeButton.isSelected());
-		this.measuresTo.setEnabled(this.applyToMeasureRangeButton.isSelected());
+		this.measureRange.setEnabled(this.applyToMeasureRangeButton.isSelected());
 	}
 }
