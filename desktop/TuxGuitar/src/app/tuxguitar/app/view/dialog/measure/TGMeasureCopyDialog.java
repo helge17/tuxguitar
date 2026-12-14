@@ -48,6 +48,12 @@ public class TGMeasureCopyDialog implements TGMeasureRangeDialogUpdater{
 		dialog.setText(TuxGuitar.getProperty("edit.copy"));
 
 		//----------- measure range -----------------------------------------------------------
+		// need to create objects used by updater before measure range panel
+		UILegendPanel options = uiFactory.createLegendPanel(dialog);
+		this.copyMarkers = uiFactory.createCheckBox(options);
+		UIPanel buttons = uiFactory.createPanel(dialog, false);
+		this.buttonOK = uiFactory.createButton(buttons);
+
 		int measureCount = this.song.countMeasureHeaders();
 		int from;
 		int to;
@@ -66,7 +72,6 @@ public class TGMeasureCopyDialog implements TGMeasureRangeDialogUpdater{
 		//------------ OPTIONS -----------------------------------------------
 		UICheckBox allTracks = null;
 		UITableLayout optionsLayout = new UITableLayout();
-		UILegendPanel options = uiFactory.createLegendPanel(dialog);
 		options.setLayout(optionsLayout);
 		options.setText(TuxGuitar.getProperty("options"));
 		dialogLayout.set(options, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
@@ -79,18 +84,15 @@ public class TGMeasureCopyDialog implements TGMeasureRangeDialogUpdater{
 			rowCheckBox++;
 		}
 		final UICheckBox allTracksFinal = allTracks;
-		this.copyMarkers = uiFactory.createCheckBox(options);
 		this.copyMarkers.setText(TuxGuitar.getProperty("edit.copy-markers"));
 		this.copyMarkers.setSelected(initCopyMarkers);
 		optionsLayout.set(this.copyMarkers, rowCheckBox, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
 		//------------------BUTTONS--------------------------
 		UITableLayout buttonsLayout = new UITableLayout(0f);
-		UIPanel buttons = uiFactory.createPanel(dialog, false);
 		buttons.setLayout(buttonsLayout);
 		dialogLayout.set(buttons, 3, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true);
 
-		this.buttonOK = uiFactory.createButton(buttons);
 		this.buttonOK.setText(TuxGuitar.getProperty("ok"));
 		this.buttonOK.setDefaultButton();
 		this.buttonOK.addSelectionListener(new UISelectionListener() {
@@ -117,7 +119,6 @@ public class TGMeasureCopyDialog implements TGMeasureRangeDialogUpdater{
 		buttonsLayout.set(buttonCancel, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 80f, 25f, null);
 		buttonsLayout.set(buttonCancel, UITableLayout.MARGIN_RIGHT, 0f);
 
-		this.update(from, to);
 		TGDialogUtil.openDialog(dialog,TGDialogUtil.OPEN_STYLE_CENTER | TGDialogUtil.OPEN_STYLE_PACK);
 	}
 
