@@ -64,21 +64,6 @@ Once finished, you'll see the package explorer containing all the packages neede
 
 <img src="images/contribute/eclipse-swt-package-explorer.png" width="20%" alt="Maven SWT packages">
 
-#### Install the Eclipse SWT packages
-
-To have all foreign packages in your Eclipse workspace, create a folder named "externals" and download/install the SWT package. The process is the same for installing, but here, it's all done in the Eclipse workspace. If you don't already have Maven installed, open the Eclipse workspace terminal.
-
-```sh
-eclipse-workspace$ sudo apt install maven
-eclipse-workspace$ mkdir externals
-eclipse-workspace$ cd externals
-eclipse-workspace$ wget https://archive.eclipse.org/eclipse/downloads/drops4/R-4.41-202608281142/swt-4.41-gtk-linux-x86_64.zip
-eclipse-workspace/externals$ mkdir swt-4.41-gtk-linux-x86_64
-eclipse-workspace/externals$ cd swt-4.41-gtk-linux-x86_64
-eclipse-workspace/externals$ unzip ../swt-4.41-gtk-linux-x86_64.zip
-eclipse-workspace/externals$ mvn install:install-file -Dfile=swt.jar -DgroupId=org.eclipse.swt -DartifactId=org.eclipse.swt.gtk.linux -Dpackaging=jar -Dversion=4.41
-```
-
 ### Define run configuration
 
 Go to Menu Run -> Run Configurations..., right-click on "Maven Build", select "New Configuration" and give your configuration a name.

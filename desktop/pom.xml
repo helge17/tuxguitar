@@ -379,9 +379,9 @@
 				</os>
 			</activation>
 			<properties>
-				<org.eclipse.swt.groupId>org.eclipse.swt</org.eclipse.swt.groupId>
-				<org.eclipse.swt.artifactId>org.eclipse.swt.win32.win32</org.eclipse.swt.artifactId>
-				<org.eclipse.swt.version>4.41</org.eclipse.swt.version>
+				<org.eclipse.swt.groupId>org.eclipse.platform</org.eclipse.swt.groupId>
+				<org.eclipse.swt.artifactId>org.eclipse.swt.win32.win32.x86_64</org.eclipse.swt.artifactId>
+				<org.eclipse.swt.version>3.135.0</org.eclipse.swt.version>
 				<javafx.version>23.0.2</javafx.version>
 				<javafx.platform>win</javafx.platform>
 			</properties>
@@ -395,9 +395,9 @@
 				</os>
 			</activation>
 			<properties>
-				<org.eclipse.swt.groupId>org.eclipse.swt</org.eclipse.swt.groupId>
-				<org.eclipse.swt.artifactId>org.eclipse.swt.gtk.linux</org.eclipse.swt.artifactId>
-				<org.eclipse.swt.version>4.41</org.eclipse.swt.version>
+				<org.eclipse.swt.groupId>org.eclipse.platform</org.eclipse.swt.groupId>
+				<org.eclipse.swt.artifactId>org.eclipse.swt.gtk.linux.x86_64</org.eclipse.swt.artifactId>
+				<org.eclipse.swt.version>3.135.0</org.eclipse.swt.version>
 				<javafx.version>23.0.2</javafx.version>
 				<javafx.platform>linux</javafx.platform>
 			</properties>
@@ -412,9 +412,9 @@
 				</os>
 			</activation>
 			<properties>
-				<org.eclipse.swt.groupId>org.eclipse.swt</org.eclipse.swt.groupId>
-				<org.eclipse.swt.artifactId>org.eclipse.swt.cocoa.macosx</org.eclipse.swt.artifactId>
-				<org.eclipse.swt.version>4.41</org.eclipse.swt.version>
+				<org.eclipse.swt.groupId>org.eclipse.platform</org.eclipse.swt.groupId>
+				<org.eclipse.swt.artifactId>org.eclipse.swt.cocoa.macosx.x86_64</org.eclipse.swt.artifactId>
+				<org.eclipse.swt.version>3.135.0</org.eclipse.swt.version>
 				<javafx.version>23.0.2</javafx.version>
 				<javafx.platform>mac</javafx.platform>
 			</properties>
@@ -429,9 +429,9 @@
 				</os>
 			</activation>
 			<properties>
-				<org.eclipse.swt.groupId>org.eclipse.swt</org.eclipse.swt.groupId>
-				<org.eclipse.swt.artifactId>org.eclipse.swt.cocoa.macosx</org.eclipse.swt.artifactId>
-				<org.eclipse.swt.version>4.41</org.eclipse.swt.version>
+				<org.eclipse.swt.groupId>org.eclipse.platform</org.eclipse.swt.groupId>
+				<org.eclipse.swt.artifactId>org.eclipse.swt.cocoa.macosx.aarch64</org.eclipse.swt.artifactId>
+				<org.eclipse.swt.version>3.135.0</org.eclipse.swt.version>
 				<javafx.version>23.0.2</javafx.version>
 				<javafx.platform>mac-aarch64</javafx.platform>
 			</properties>

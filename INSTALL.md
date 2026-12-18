@@ -36,17 +36,6 @@ $ sudo apt install wget unzip git build-essential default-jdk maven libwebkit2gt
 
 In order for Asian characters to be displayed correctly, you may also need to install the `fonts-wqy-zenhei` font package.
 
-### Download and install SWT for Linux
-
-```sh
-$ wget https://download.eclipse.org/eclipse/downloads/drops4/R-4.41-202608281142/swt-4.41-gtk-linux-`uname -m`.zip
-$ mkdir swt-4.41-gtk-linux-`uname -m`
-$ cd swt-4.41-gtk-linux-`uname -m`
-$ unzip ../swt-4.41-gtk-linux-`uname -m`.zip
-$ mvn install:install-file -Dfile=swt.jar -DgroupId=org.eclipse.swt -DartifactId=org.eclipse.swt.gtk.linux -Dpackaging=jar -Dversion=4.41
-$ cd ..
-```
-
 ### Get the TuxGuitar sources
 
 ```sh
@@ -96,17 +85,6 @@ The Windows version is cross compiled on Ubuntu/Debian with [Mingw-w64](https://
 $ sudo apt install wget unzip git default-jdk maven gcc-mingw-w64-x86-64 g++-mingw-w64-i686-win32
 ```
 
-### Download and install SWT for Windows
-
-```sh
-$ wget https://download.eclipse.org/eclipse/downloads/drops4/R-4.41-202608281142/swt-4.41-win32-win32-x86_64.zip
-$ mkdir swt-4.41-win32-win32-x86_64
-$ cd swt-4.41-win32-win32-x86_64
-$ unzip ../swt-4.41-win32-win32-x86_64.zip
-$ mvn install:install-file -Dfile=swt.jar -DgroupId=org.eclipse.swt -DartifactId=org.eclipse.swt.win32.win32 -Dpackaging=jar -Dversion=4.41
-$ cd ..
-```
-
 ### Get the TuxGuitar sources
 
 Same as for Debian (see above).
@@ -133,18 +111,6 @@ On macOS you need to download and install [Homebrew](https://brew.sh) to build T
 
 ```sh
 $ brew install openjdk maven wget
-```
-
-### Download and install SWT for macOS
-
-```sh
-$ BUILD_ARCH=`uname -m | sed 's/arm64/aarch64/'`
-$ wget https://download.eclipse.org/eclipse/downloads/drops4/R-4.41-202608281142/swt-4.41-cocoa-macosx-${BUILD_ARCH}.zip
-$ mkdir swt-4.41-cocoa-macosx-${BUILD_ARCH}
-$ cd swt-4.41-cocoa-macosx-${BUILD_ARCH}
-$ unzip ../swt-4.41-cocoa-macosx-${BUILD_ARCH}.zip
-$ mvn install:install-file -Dfile=swt.jar -DgroupId=org.eclipse.swt -DartifactId=org.eclipse.swt.cocoa.macosx -Dpackaging=jar -Dversion=4.41
-$ cd ..
 ```
 
 ### Get the TuxGuitar sources

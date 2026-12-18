@@ -301,53 +301,36 @@ function release_checks_after_prepare_source {
 
 }
 
-function download_eclipse_swt {
+function install_eclipse_swt_bsd {
 
-  # I could not find any repo for current SWT versions, so SWT must be installed manually.
-  # See https://github.com/pcarmona79/tuxguitar/issues/1
-  SWT_NAME=swt-$SWT_VERSION-$SWT_PLATFORM-$1
-  SWT_LINK=https://archive.eclipse.org/eclipse/downloads/drops4/R-$SWT_VERSION-$SWT_DATE/$SWT_NAME.zip
-  SWT_JARF=$SW_DIR/$SWT_NAME/swt.jar
+  SWT_NAME=$(mvn help:evaluate -q -f $SRC_DIR/desktop/pom.xml -Pplatform-freebsd -Dexpression=org.eclipse.swt.artifactId -DforceStdout)
+  SWT_VERSION=$(mvn help:evaluate -q -f $SRC_DIR/desktop/pom.xml -Pplatform-freebsd -Dexpression=org.eclipse.swt.version -DforceStdout)
 
-  if [ ! -e $SWT_JARF ]; then
-    [ ! -e $SW_DIR/$SWT_NAME.zip ] && wget $SWT_LINK -O $SW_DIR/$SWT_NAME.zip
-    rm -rf $SW_DIR/$SWT_NAME && mkdir $SW_DIR/$SWT_NAME && unzip $SW_DIR/$SWT_NAME.zip -d $SW_DIR/$SWT_NAME
-  fi
+  SWT_DEST=~/.m2/repository/org/eclipse/swt/org.eclipse.swt.${SWT_NAME//-/.}/$SWT_VERSION/org.eclipse.swt.${SWT_NAME//-/.}-$SWT_VERSION.jar
 
-}
+  # On FreeBSD we use SWT from the OS
+  SWT_JARF=/usr/local/share/java/classes/swt.jar
 
-function install_eclipse_swt {
-
-  SWT_DEST=~/.m2/repository/org/eclipse/swt/org.eclipse.swt.${SWT_PLATFORM//-/.}/$SWT_VERSION/org.eclipse.swt.${SWT_PLATFORM//-/.}-$SWT_VERSION.jar
-
-  if [ "$SWT_PLATFORM" = 'gtk-linux' ] || [ "$SWT_PLATFORM" = 'cocoa-macosx' ] || [ "$SWT_PLATFORM" = 'win32-win32' ]; then
-
-    if [ -e $SWT_DEST ]; then
-      echo "# $SWT_DEST is already installed."
-      return
-    fi
-
-    download_eclipse_swt $BUILD_ARCH
-
-  elif [ "$SWT_PLATFORM" = 'gtk-freebsd' ]; then
-
-    # On FreeBSD we use SWT from the OS
-    SWT_JARF=/usr/local/share/java/classes/swt.jar
-
-    # Delete and reinstall, so that always the newest version from the OS is used
-    rm -f $SWT_DEST
-
-  fi
+  # Delete and reinstall, so that always the newest version from the OS is used
+  rm -f $SWT_DEST
 
   echo "# Installing $SWT_DEST from $SWT_JARF ..."
-  mvn install:install-file -Dfile=$SWT_JARF -DgroupId=org.eclipse.swt -DartifactId=org.eclipse.swt.${SWT_PLATFORM//-/.} -Dpackaging=jar -Dversion=$SWT_VERSION
+  mvn install:install-file -Dfile=$SWT_JARF -DgroupId=org.eclipse.swt -DartifactId=org.eclipse.swt.${SWT_NAME//-/.} -Dpackaging=jar -Dversion=$SWT_VERSION
   echo "# OK."
 
 }
 
 function replace_swt_intel_arm_macos {
-  download_eclipse_swt "aarch64"
-  cp -a $SW_DIR/$SWT_NAME/swt.jar target/$TARGET-aarch64.app/Contents/MacOS/lib
+
+  SWT_NAME=$(mvn help:evaluate -q -f $SRC_DIR/desktop/pom.xml -Pplatform-macos-cocoa-aarch64 -Dexpression=org.eclipse.swt.artifactId -DforceStdout)
+  SWT_VERSION=$(mvn help:evaluate -q -f $SRC_DIR/desktop/pom.xml -Pplatform-macos-cocoa-aarch64 -Dexpression=org.eclipse.swt.version -DforceStdout)
+  SWT_JARF=$SWT_NAME-$SWT_VERSION.jar
+  SWT_LINK=https://repo.maven.apache.org/maven2/org/eclipse/platform/$SWT_NAME/$SWT_VERSION/$SWT_JARF
+
+  [ ! -e $SW_DIR/$SWT_JARF ] && wget $SWT_LINK -O $SW_DIR/$SWT_JARF
+
+  cp -a $SW_DIR/$SWT_JARF target/$TARGET-aarch64.app/Contents/MacOS/lib/swt.jar
+
 }
 
 function install_openjfx_bsd {
@@ -470,8 +453,6 @@ function build_tg_for_linux {
   BUILD_ARCH=`uname -m`
   DPKG_ARCH=`dpkg --print-architecture`
 
-  install_eclipse_swt
-
   # --batch-mode:      Disables output color to avoid problems when you redirect the output to a file
   # -e clean verify:   Avoids problems when trying to build for Linux after having built for Windows
   # -P native-modules: Build with native modules
@@ -523,7 +504,6 @@ function build_tg_on_linux_for_windows {
   export WIN_SIGN_P12_FILE=~/Software/TuxGuitar/github_helge17_win-sign.p12
   export WIN_SIGN_P12_PASS=`cat ~/Software/TuxGuitar/github_helge17_win-sign.p12pass`
 
-  install_eclipse_swt
   get_java_win
 
   # Copy Java to get it integrated in the ZIP & INSTALL packages
@@ -573,7 +553,7 @@ function build_tg_for_bsd {
 
   BUILD_ARCH=`uname -m`
 
-  install_eclipse_swt
+  install_eclipse_swt_bsd
   install_openjfx_bsd
 
   for GUI_TK in swt jfx; do
@@ -624,7 +604,6 @@ function build_tg_for_macos {
   # Homebrew lives in /usr/local on Intel and /opt/homebrew on ARM - fall back to the Intel path
   BREW_JAVA_HOME=`brew --prefix openjdk 2>/dev/null || echo /usr/local/opt/openjdk`
 
-  install_eclipse_swt
   [ $BUILD_ARCH == "x86_64" ] && get_java_arm_macos
 
   for GUI_TK in swt jfx; do
@@ -798,18 +777,12 @@ prepare_source
 
 # BSD (on BSD, remote or local)
 if [ $build_bsd ]; then
-  # SWT version in FreeBSD 15.1
-  SWT_VERSION=4.21
-  SWT_PLATFORM=gtk-freebsd
   [ `uname` == Linux ] && start_remote_bsd_build
   [ `uname` == FreeBSD ] && build_tg_for_bsd
 fi
 
 # macOS (on macOS, remote or local)
 if [ $build_macos ]; then
-  SWT_VERSION=4.41
-  SWT_DATE=202608281142
-  SWT_PLATFORM=cocoa-macosx
   [ `uname` == Linux ] && start_remote_macos_build
   [ `uname` == Darwin ] && build_tg_for_macos
 fi
@@ -818,17 +791,11 @@ fi
 
 # Linux (local on Linux)
 if [ $build_linux ]; then
-  SWT_VERSION=4.41
-  SWT_DATE=202608281142
-  SWT_PLATFORM=gtk-linux
   [ `uname` == Linux ] && build_tg_for_linux
 fi
 
 # Windows 64 bit x86_64 build (local on Linux)
 if [ $build_windows ]; then
-  SWT_VERSION=4.41
-  SWT_DATE=202608281142
-  SWT_PLATFORM=win32-win32
   # Get Java for Windows 64 bit from https://portableapps.com/apps/utilities/OpenJDKJRE64
   PA_JAVA=OpenJDKJRE64_21.0.7-6.paf
   PA_LINK="https://portableapps.com/redir2/?a=OpenJDKJRE64&s=s&d=pa&f=$PA_JAVA.exe"
