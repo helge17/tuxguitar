@@ -73,6 +73,7 @@ import app.tuxguitar.editor.action.channel.TGUpdateChannelAction;
 import app.tuxguitar.editor.action.composition.TGChangeClefAction;
 import app.tuxguitar.editor.action.composition.TGChangeInfoAction;
 import app.tuxguitar.editor.action.composition.TGChangeKeySignatureAction;
+import app.tuxguitar.editor.action.composition.TGChangeKeySignatureRangeAction;
 import app.tuxguitar.editor.action.composition.TGChangeTempoAction;
 import app.tuxguitar.editor.action.composition.TGChangeTempoRangeAction;
 import app.tuxguitar.editor.action.composition.TGChangeTimeSignatureAction;
@@ -326,6 +327,7 @@ public class TGActionInstaller {
 		installAction(new TGChangeClefAction(context));
 		installAction(new TGChangeTimeSignatureAction(context));
 		installAction(new TGChangeKeySignatureAction(context));
+		installAction(new TGChangeKeySignatureRangeAction(context));
 		installAction(new TGChangeTripletFeelAction(context));
 		installAction(new TGChangeInfoAction(context));
 		installAction(new TGRepeatOpenAction(context));
