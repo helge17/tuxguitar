@@ -15,6 +15,7 @@ import app.tuxguitar.android.view.util.TGSelectableItem;
 import app.tuxguitar.document.TGDocumentContextAttributes;
 import app.tuxguitar.editor.action.TGActionProcessor;
 import app.tuxguitar.editor.action.composition.TGChangeKeySignatureAction;
+import app.tuxguitar.editor.action.composition.TGChangeKeySignatureRangeAction;
 import app.tuxguitar.song.models.TGMeasure;
 import app.tuxguitar.song.models.TGSong;
 import app.tuxguitar.song.models.TGTrack;
@@ -87,11 +88,12 @@ public class TGKeySignatureDialog extends TGModalFragment {
 	}
 
 	public void changeKeySignature() {
-		TGActionProcessor tgActionProcessor = new TGActionProcessor(findContext(), TGChangeKeySignatureAction.NAME);
+		TGActionProcessor tgActionProcessor = new TGActionProcessor(findContext(), TGChangeKeySignatureRangeAction.NAME);
 		tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_KEY_SIGNATURE, this.parseKeySignatureValue());
-		tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_APPLY_TO_END, this.parseApplyToEnd());
 		tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, this.getTrack());
-		tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, this.getMeasure());
+		tgActionProcessor.setAttribute(TGChangeKeySignatureRangeAction.ATTRIBUTE_FROM, this.getMeasure().getNumber());
+		tgActionProcessor.setAttribute(TGChangeKeySignatureRangeAction.ATTRIBUTE_TO,
+				this.parseApplyToEnd() ? getSong().countMeasureHeaders() : this.getMeasure().getNumber());
 		tgActionProcessor.processOnNewThread();
 	}
 

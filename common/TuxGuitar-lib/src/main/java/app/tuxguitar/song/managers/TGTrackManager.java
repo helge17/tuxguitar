@@ -451,26 +451,9 @@ public class TGTrackManager {
 	/**
 	 * Cambia el Key Signature
 	 */
-	public void changeKeySignature(TGTrack track,TGMeasure measure,int keySignature,boolean toEnd){
-		//asigno el nuevo Key
+	public void changeKeySignature(TGMeasure measure, int keySignature){
 		measure.setKeySignature(keySignature);
 		measure.resetAltEnharmonic();
-
-		if(toEnd){
-			List<TGMeasure> measures = getMeasuresBeforeEnd(track,measure.getStart() + 1);
-			Iterator<TGMeasure> it = measures.iterator();
-			while(it.hasNext()){
-				TGMeasure nextMeasure = it.next();
-				nextMeasure.setKeySignature(keySignature);
-				nextMeasure.resetAltEnharmonic();
-			}
-		}
-	}
-	public void changeKeySignature(TGTrack track,List<TGMeasure> measures,int keySignature){
-		for (TGMeasure measure : measures) {
-			measure.setKeySignature(keySignature);
-			measure.resetAltEnharmonic();
-		}
 	}
 
 	/**
