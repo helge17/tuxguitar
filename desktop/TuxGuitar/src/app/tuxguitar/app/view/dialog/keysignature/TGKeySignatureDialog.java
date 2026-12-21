@@ -2,12 +2,16 @@ package app.tuxguitar.app.view.dialog.keysignature;
 
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.ui.TGApplication;
+import app.tuxguitar.app.util.TGMeasureRangeDialogUpdater;
+import app.tuxguitar.app.util.TGMeasureRangePanel;
 import app.tuxguitar.app.view.controller.TGViewContext;
 import app.tuxguitar.app.view.util.TGDialogUtil;
 import app.tuxguitar.document.TGDocumentContextAttributes;
 import app.tuxguitar.editor.action.TGActionProcessor;
 import app.tuxguitar.editor.action.composition.TGChangeKeySignatureAction;
+import app.tuxguitar.editor.action.composition.TGChangeKeySignatureRangeAction;
 import app.tuxguitar.song.models.TGMeasure;
+import app.tuxguitar.song.models.TGSong;
 import app.tuxguitar.song.models.TGTrack;
 import app.tuxguitar.ui.UIFactory;
 import app.tuxguitar.ui.event.UISelectionEvent;
@@ -19,21 +23,31 @@ import app.tuxguitar.ui.widget.UIDropDownSelect;
 import app.tuxguitar.ui.widget.UILabel;
 import app.tuxguitar.ui.widget.UILegendPanel;
 import app.tuxguitar.ui.widget.UIPanel;
+import app.tuxguitar.ui.widget.UIRadioButton;
 import app.tuxguitar.ui.widget.UISelectItem;
 import app.tuxguitar.ui.widget.UIWindow;
 import app.tuxguitar.util.TGBeatRange;
 import app.tuxguitar.util.TGContext;
 import app.tuxguitar.util.TGMusicKeyUtils;
 
-public class TGKeySignatureDialog {
+public class TGKeySignatureDialog implements TGMeasureRangeDialogUpdater {
 
 	private UIDropDownSelect<Integer> keySignatures;
 	private UIDropDownSelect<Integer> majorScales;
 	private UIDropDownSelect<Integer> minorScales;
+	private TGMeasureRangePanel measureRange;
+	private UIButton buttonApply;
+	private UIButton buttonOK;
+	private UIRadioButton applyToRange;
+	private UICheckBox allTracks;
+	private int nbMeasures;
+	private TGMeasure measure;
 
 	public void show(final TGViewContext context) {
+		final TGSong song = context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG);
+		this.nbMeasures = song.countMeasureHeaders();
 		final TGTrack track = context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK);
-		final TGMeasure measure = context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE);
+		this.measure = context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE);
 		final TGBeatRange beatRange = context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT_RANGE);
 		final Boolean isSelectionActive = context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SELECTION_IS_ACTIVE);
 
@@ -79,7 +93,7 @@ public class TGKeySignatureDialog {
 				updateLists(keySignatures.getSelectedValue());
 			}
 		});
-		this.keySignatures.setSelectedValue(measure.getKeySignature());
+		this.keySignatures.setSelectedValue(this.measure.getKeySignature());
 		keySignatureLayout.set(this.keySignatures, 1, 2, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 150f, null, null);
 
 		this.majorScales = uiFactory.createDropDownSelect(keySignature);
@@ -112,59 +126,73 @@ public class TGKeySignatureDialog {
 		check.setText(TuxGuitar.getProperty("options"));
 		dialogLayout.set(check, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
-		final UICheckBox applyToSelection = uiFactory.createCheckBox(check);
-		applyToSelection.setText(TuxGuitar.getProperty("composition.keysignature.apply-to-selection"));
-		checkLayout.set(applyToSelection, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
+		final UIRadioButton applyToEnd = uiFactory.createRadioButton(check);
+		applyToEnd.setText(TuxGuitar.getProperty("composition.keysignature.to-the-end"));
+		applyToEnd.setSelected(true);
+		applyToEnd.addSelectionListener(new UISelectionListener() {
+			@Override
+			public void onSelect(UISelectionEvent event) {
+				TGKeySignatureDialog.this.measureRange.setEnabled(false);
+			}
+		});
+		checkLayout.set(applyToEnd, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
-		final UICheckBox toEnd = uiFactory.createCheckBox(check);
-		toEnd.setText(TuxGuitar.getProperty("composition.keysignature.to-the-end"));
-		checkLayout.set(toEnd, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
+		this.applyToRange = uiFactory.createRadioButton(check);
+		this.applyToRange.setText(TuxGuitar.getProperty("composition.keysignature.apply-to-range"));
+		this.applyToRange.addSelectionListener(new UISelectionListener() {
+			@Override
+			public void onSelect(UISelectionEvent event) {
+				TGKeySignatureDialog.this.measureRange.setEnabled(true);
+			}
+		});
+		checkLayout.set(this.applyToRange, 2, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
+		this.allTracks = uiFactory.createCheckBox(check);
+		this.allTracks.setText(TuxGuitar.getProperty("composition.keysignature.apply-to-all-tracks"));
+		checkLayout.set(this.allTracks, 3, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
+
+		//------------------Measure range--------------------------
+		// need to create buttons before updater is set
+		UIPanel buttons = uiFactory.createPanel(dialog, false);
+		buttonOK = uiFactory.createButton(buttons);
+		buttonApply = uiFactory.createButton(buttons);
+		int from;
+		int to;
 		if (isSelectionActive && (beatRange != null) && !beatRange.isEmpty()) {
-			applyToSelection.setEnabled(true);
-			applyToSelection.setSelected(true);
-			toEnd.setSelected(false);
+			from = beatRange.firstMeasure().getNumber();
+			to = beatRange.lastMeasure().getNumber();
+			applyToEnd.setSelected(false);
+			this.applyToRange.setSelected(true);
 		} else {
-			applyToSelection.setEnabled(false);
-			applyToSelection.setSelected(false);
-			toEnd.setSelected(true);
+			from = measure.getNumber();
+			to = track.countMeasures();
+			applyToEnd.setSelected(true);
+			applyToRange.setSelected(false);
 		}
-
-		// check boxes are exclusive (no radio button: none of them may be selected)
-		toEnd.addSelectionListener(new UISelectionListener() {
-			@Override
-			public void onSelect(UISelectionEvent event) {
-				applyToSelection.setSelected(false);
-			}
-		});
-		applyToSelection.addSelectionListener(new UISelectionListener() {
-			@Override
-			public void onSelect(UISelectionEvent event) {
-				toEnd.setSelected(false);
-			}
-		});
+		this.measureRange = new TGMeasureRangePanel(dialog, uiFactory, this.nbMeasures, from, to, this);
+		UILegendPanel rangePanel = this.measureRange.getPanel();
+		rangePanel.setText(TuxGuitar.getProperty("composition.keysignature.measure-range"));
+		this.measureRange.setEnabled(applyToRange.isSelected());
+		dialogLayout.set(rangePanel, 3, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true);
 
 		//------------------BUTTONS--------------------------
 		UITableLayout buttonsLayout = new UITableLayout(0f);
-		UIPanel buttons = uiFactory.createPanel(dialog, false);
 		buttons.setLayout(buttonsLayout);
-		dialogLayout.set(buttons, 3, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true);
+		dialogLayout.set(buttons, 4, 1, UITableLayout.ALIGN_RIGHT, UITableLayout.ALIGN_FILL, true, true);
 
-		final UIButton buttonApply = uiFactory.createButton(buttons);
 		buttonApply.setText(TuxGuitar.getProperty("apply"));
 		buttonApply.setDefaultButton();
 		buttonApply.addSelectionListener(new UISelectionListener() {
 			public void onSelect(UISelectionEvent event) {
-				changeKeySignature(context.getContext(), track, measure, TGKeySignatureDialog.this.keySignatures.getSelectedValue(), beatRange, applyToSelection.isSelected(), toEnd.isSelected());
+				changeKeySignature(context.getContext(), track);
 			}
 		});
 		buttonsLayout.set(buttonApply, 1, 1, UITableLayout.ALIGN_FILL, UITableLayout.ALIGN_FILL, true, true, 1, 1, 80f, 25f, null);
 
-		final UIButton buttonOK = uiFactory.createButton(buttons);
 		buttonOK.setText(TuxGuitar.getProperty("ok"));
 		buttonOK.addSelectionListener(new UISelectionListener() {
 			public void onSelect(UISelectionEvent event) {
-				changeKeySignature(context.getContext(), track, measure, TGKeySignatureDialog.this.keySignatures.getSelectedValue(), beatRange, applyToSelection.isSelected(), toEnd.isSelected());
+				changeKeySignature(context.getContext(), track);
 				dialog.dispose();
 			}
 		});
@@ -195,21 +223,28 @@ public class TGKeySignatureDialog {
 		this.minorScales.setIgnoreEvents(false);
 	}
 
-	public void changeKeySignature(TGContext context, TGTrack track, TGMeasure measure, Integer value, TGBeatRange beatRange, Boolean applyToSelection, Boolean applyToEnd) {
-		TGActionProcessor tgActionProcessor = new TGActionProcessor(context, TGChangeKeySignatureAction.NAME);
+	public void changeKeySignature(TGContext context, TGTrack track) {
+		TGActionProcessor tgActionProcessor = new TGActionProcessor(context, TGChangeKeySignatureRangeAction.NAME);
 		tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
-		tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_KEY_SIGNATURE, value);
-		tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT_RANGE, beatRange);
-		tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_APPLY_TO_SELECTION, applyToSelection);
-		if (applyToSelection && (beatRange != null) && !beatRange.isEmpty()) {
-			// first measure of selection (start point for undo controller, whatever the caret position in selection)
-			tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, beatRange.getMeasures().get(0));
-			// so that undo controller restores all modified measures
-			tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_APPLY_TO_END, Boolean.TRUE);
+		tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_KEY_SIGNATURE, this.keySignatures.getSelectedValue());
+		int fromMeasure;
+		int toMeasure;
+		if (this.applyToRange.isSelected()) {
+			fromMeasure = this.measureRange.getFrom();
+			toMeasure = this.measureRange.getTo();
 		} else {
-			tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
-			tgActionProcessor.setAttribute(TGChangeKeySignatureAction.ATTRIBUTE_APPLY_TO_END, applyToEnd);
+			fromMeasure = this.measure.getNumber();
+			toMeasure = this.nbMeasures;
 		}
+		tgActionProcessor.setAttribute(TGChangeKeySignatureRangeAction.ATTRIBUTE_FROM, fromMeasure);
+		tgActionProcessor.setAttribute(TGChangeKeySignatureRangeAction.ATTRIBUTE_TO, toMeasure);
+		tgActionProcessor.setAttribute(TGChangeKeySignatureRangeAction.ATTRIBUTE_ALL_TRACKS, this.allTracks.isSelected());
 		tgActionProcessor.processOnNewThread();
+	}
+
+	@Override
+	public void update(int from, int to) {
+		this.buttonApply.setEnabled(from <= to);
+		this.buttonOK.setEnabled(from <= to);
 	}
 }
