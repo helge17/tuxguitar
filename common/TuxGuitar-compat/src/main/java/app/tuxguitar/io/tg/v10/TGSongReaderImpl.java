@@ -186,7 +186,7 @@ public class TGSongReaderImpl extends TGStream implements TGSongReader{
 
 		//leo los finales alternativos
 		if(((header & MEASURE_HEADER_REPEAT_ALTERNATIVE) != 0)){
-			 measureHeader.setRepeatAlternative(readByte());
+			 measureHeader.setRepeatAlternative(readByte() & 0xFF);
 		}
 
 		//leo el marker

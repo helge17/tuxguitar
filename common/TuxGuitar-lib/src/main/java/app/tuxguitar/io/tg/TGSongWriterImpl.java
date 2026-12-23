@@ -181,7 +181,7 @@ public class TGSongWriterImpl extends TGStream implements TGSongWriter {
 				if ((flag & 0x01) != 0) {
 					this.addNodeInt(node, TAG_ALTERNATIVE, alternative);
 				}
-				flag >>= 1;
+				flag >>>= 1;
 				alternative ++;
 			}
 		}

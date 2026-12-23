@@ -561,6 +561,23 @@ public class TestFileFormat20 {
 	}
 
 	@Test
+	public void testRepeatAlternative() throws IOException {
+		TGFactory factory = new TGFactory();
+		TGSong song = readSong("reference_20.tg", true).getSong();
+
+		// one bit per alternative ending: each of the 8 endings alone, then all of them
+		int[] repeatAlternatives = { 1, 2, 4, 8, 16, 32, 64, 128, 255 };
+		for (int repeatAlternative : repeatAlternatives) {
+			song.getMeasureHeader(0).setRepeatAlternative(repeatAlternative);
+			// save, and re-read
+			byte[] bufferXml = saveToXml(song, factory);
+			assertTrue(validatesSchema(new ByteArrayInputStream(bufferXml), false));
+			song = readFromXml(bufferXml, factory);
+			assertEquals(repeatAlternative, song.getMeasureHeader(0).getRepeatAlternative());
+		}
+	}
+
+	@Test
 	public void testInvalidArchiveContent() throws IOException {
 		boolean caught = false;
 		TGSongReaderHandle handle = null;
