@@ -122,6 +122,7 @@ Same as for Debian (see above).
 ```sh
 $ cd desktop/build-scripts/tuxguitar-macosx-swt-cocoa
 $ mvn -e clean verify -P native-modules
+$ ln -s $(brew --prefix openjdk 2>/dev/null) target/tuxguitar-9.99-SNAPSHOT-macosx-swt-cocoa.app/Contents/MacOS/jre
 $ cd -
 ```
 
