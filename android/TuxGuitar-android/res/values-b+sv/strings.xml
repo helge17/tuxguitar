@@ -366,18 +366,18 @@
 
 	<!-- Measure remove dialog -->
 	<string name="measure_remove_dlg_title">Ta bort takt</string>
-	<!-- <string name="measure_remove_dlg_from_label"></string> -->
-	<!-- <string name="measure_remove_dlg_to_label"></string> -->
+	<string name="measure_remove_dlg_from_label">Från:</string>
+	<string name="measure_remove_dlg_to_label">Till:</string>
 
 	<!-- Measure clean dialog -->
 	<string name="measure_clean_dlg_title">Rensa takt</string>
-	<!-- <string name="measure_clean_dlg_from_label"></string> -->
-	<!-- <string name="measure_clean_dlg_to_label"></string> -->
+	<string name="measure_clean_dlg_from_label">Från:</string>
+	<string name="measure_clean_dlg_to_label">Till:</string>
 
 	<!-- Measure copy dialog -->
 	<string name="measure_copy_dlg_title">Kopiera takt</string>
-	<!-- <string name="measure_copy_dlg_from_label"></string> -->
-	<!-- <string name="measure_copy_dlg_to_label"></string> -->
+	<string name="measure_copy_dlg_from_label">Från:</string>
+	<string name="measure_copy_dlg_to_label">Till:</string>
 	<string name="measure_copy_dlg_options_all_tracks">Alla spår</string>
 
 	<!-- Measure paste dialog -->
@@ -499,7 +499,7 @@
 	<string name="transport_mode_dlg_simple_tempo_percent_label">Tempo i procent:</string>
 	<string name="transport_mode_dlg_simple_loop">Spela i slinga</string>
 	<!-- <string name="transport_mode_dlg_trainer_tempo_percent_from_label"></string> -->
-	<!-- <string name="transport_mode_dlg_trainer_tempo_percent_to_label"></string> -->
+	<string name="transport_mode_dlg_trainer_tempo_percent_to_label">Till:</string>
 	<string name="transport_mode_dlg_trainer_tempo_increment_label">Öka med:</string>
 	<string name="transport_mode_dlg_loop_range_label">Takter i slingan</string>
 	<string name="transport_mode_dlg_loop_range_from_label">Spela från takt:</string>

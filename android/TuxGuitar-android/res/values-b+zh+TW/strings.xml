@@ -21,7 +21,7 @@
 	<string name="global_button_clean">清除</string>
 	<string name="global_button_add">新增</string>
 
-	<!-- <string name="global_spinner_select_option"></string> -->
+	<string name="global_spinner_select_option">-- 選取 --</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================== MENU =================================== -->
@@ -53,7 +53,7 @@
 	<string name="action_copy">複製</string>
 	<string name="action_paste">貼上</string>
 
-	<!-- <string name="action_view_channel_list"></string> -->
+	<string name="action_view_channel_list">樂器</string>
 	<string name="action_view_layout_show_score">顯示總譜</string>
 	<string name="action_view_layout_show_chord_name">顯示和絃名稱</string>
 	<string name="action_view_layout_show_chord_diagram">顯示和絃指圖</string>
@@ -61,16 +61,16 @@
 	<string name="action_transport_play">播放</string>
 	<string name="action_transport_stop">停止</string>
 	<string name="action_transport_metronome">節拍器</string>
-	<!-- <string name="action_transport_count_down"></string> -->
+	<string name="action_transport_count_down">預備拍</string>
 	<string name="action_transport_mode">放音模式</string>
 	<string name="action_transport_set_loop_start">設定反覆播放的起點</string>
 	<string name="action_transport_set_loop_end">設定反覆播放的終點</string>
-	<!-- <string name="action_transport_highlight_played_beat"></string> -->
+	<string name="action_transport_highlight_played_beat">醒目提示播放中的拍子</string>
 
-	<!-- <string name="action_go_up"></string> -->
-	<!-- <string name="action_go_down"></string> -->
-	<!-- <string name="action_go_left"></string> -->
-	<!-- <string name="action_go_right"></string> -->
+	<string name="action_go_up">游標上移</string>
+	<string name="action_go_down">游標下移</string>
+	<string name="action_go_left">游標左移</string>
+	<string name="action_go_right">游標右移</string>
 
 	<string name="action_change_tempo">變更節拍</string>
 	<string name="action_change_clef">變更譜號</string>
@@ -80,7 +80,7 @@
 	<string name="action_change_repeat_open">開始反覆區段</string>
 	<string name="action_change_repeat_close">結束反覆區段</string>
 	<string name="action_change_repeat_alternative">任意的反覆</string>
-	<!-- <string name="action_change_double_bar"></string> -->
+	<string name="action_change_double_bar">雙小節線</string>
 	<string name="action_change_properties">屬性</string>
 
 	<string name="action_track_first">第一軌</string>
@@ -92,12 +92,12 @@
 	<string name="action_track_remove">移除音軌</string>
 	<string name="action_track_move_up">上移音軌</string>
 	<string name="action_track_move_down">下移音軌</string>
-	<!-- <string name="action_track_change_solo"></string> -->
-	<!-- <string name="action_track_change_mute"></string> -->
+	<string name="action_track_change_solo">設定音軌獨奏</string>
+	<string name="action_track_change_mute">設定音軌靜音</string>
 	<string name="action_track_set_name">名稱</string>
 	<string name="action_track_set_channel">樂器</string>
-	<!-- <string name="action_track_change_tuning"></string> -->
-	<!-- <string name="action_track_change_string_count"></string> -->
+	<string name="action_track_change_tuning">調音</string>
+	<string name="action_track_change_string_count">行數</string>
 
 	<string name="action_measure_first">第一小節</string>
 	<string name="action_measure_previous">上個小節</string>
@@ -106,14 +106,14 @@
 	<string name="action_measure_add">新增小節</string>
 	<string name="action_measure_clean">清除小節</string>
 	<string name="action_measure_remove">移除小節</string>
-	<!-- <string name="action_fix_voice"></string> -->
+	<string name="action_fix_voice">修復聲道</string>
 
 	<string name="action_change_tied_note">連結音</string>
 	<string name="action_clean_beat">清除拍點</string>
 	<string name="action_decrement_note_semitone">減少半音</string>
 	<string name="action_increment_note_semitone">增加半音</string>
-	<!-- <string name="action_delete_note_or_rest"></string> -->
-	<!-- <string name="action_insert_rest_beat"></string> -->
+	<string name="action_delete_note_or_rest">刪除音符或休止符</string>
+	<string name="action_insert_rest_beat">插入休止符</string>
 	<string name="action_move_beats_left">把鼓點向左移(Move One Beat Left)</string>
 	<string name="action_move_beats_right">把鼓點向右移(Move One Beat Right)</string>
 	<string name="action_remove_unused_voice">移除沒用到的聲道</string>
@@ -137,16 +137,16 @@
 	<string name="action_set_duration_doubledotted">雙附點</string>
 	<string name="action_set_duration_division_type">分小節方式</string>
 
-	<!-- <string name="action_set_duration_division_type_1"></string> -->
-	<!-- <string name="action_set_duration_division_type_3"></string> -->
-	<!-- <string name="action_set_duration_division_type_5"></string> -->
-	<!-- <string name="action_set_duration_division_type_6"></string> -->
-	<!-- <string name="action_set_duration_division_type_7"></string> -->
-	<!-- <string name="action_set_duration_division_type_9"></string> -->
-	<!-- <string name="action_set_duration_division_type_10"></string> -->
-	<!-- <string name="action_set_duration_division_type_11"></string> -->
-	<!-- <string name="action_set_duration_division_type_12"></string> -->
-	<!-- <string name="action_set_duration_division_type_13"></string> -->
+	<string name="action_set_duration_division_type_1">無劃分</string>
+	<string name="action_set_duration_division_type_3">3 - 三連音</string>
+	<string name="action_set_duration_division_type_5">5 - 五連音</string>
+	<string name="action_set_duration_division_type_6">6 - 六連音</string>
+	<string name="action_set_duration_division_type_7">7 - 七連音</string>
+	<string name="action_set_duration_division_type_9">9 - 九連音</string>
+	<string name="action_set_duration_division_type_10">10 - 十連音</string>
+	<string name="action_set_duration_division_type_11">11 - 十一連音</string>
+	<string name="action_set_duration_division_type_12">12 - 十二連音</string>
+	<string name="action_set_duration_division_type_13">13 - 十三連音</string>
 
 	<string name="action_set_velocity_ppp">最弱</string>
 	<string name="action_set_velocity_pp">甚弱</string>
@@ -171,7 +171,7 @@
 	<string name="action_change_trill">顫音</string>
 	<string name="action_change_tremolo_picking">搖桿顫音撥奏</string>
 	<string name="action_change_palm_mute">手掌悶音</string>
-	<!-- <string name="action_change_let_ring"></string> -->
+	<string name="action_change_let_ring">延音</string>
 	<string name="action_change_staccato">斷音</string>
 	<string name="action_change_tapping">點弦</string>
 	<string name="action_change_slapping">右手擊弦</string>
@@ -183,8 +183,8 @@
 	<string name="action_channel_list_item_remove">移除</string>
 	<!-- <string name="action_channel_list_item_remove_confirm_question"></string> -->
 
-	<!-- <string name="action_track_tuning_list_item_edit"></string> -->
-	<!-- <string name="action_track_tuning_list_item_remove"></string> -->
+	<string name="action_track_tuning_list_item_edit">編輯弦</string>
+	<string name="action_track_tuning_list_item_remove">刪除弦</string>
 
 	<!-- =================================================================== -->
 	<!-- ======================= MAIN DRAWER =============================== -->
@@ -205,7 +205,7 @@
 	<!-- =================================================================== -->
 
 	<!-- <string name="storage_saf_file_format_chooser_title"></string> -->
-	<!-- <string name="storage_saf_assets_provider_title"></string> -->
+	<string name="storage_saf_assets_provider_title">示範歌曲</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= BROWSER ================================= -->
@@ -213,7 +213,7 @@
 
 	<string name="browser_refresh">更新</string>
 	<string name="browser_back">回來</string>
-	<!-- <string name="browser_root"></string> -->
+	<string name="browser_root">主目錄</string>
 	<string name="browser_settings">設定</string>
 	<string name="browser_save_label">儲存</string>
 	<!-- <string name="browser_add_collection"></string> -->
@@ -248,7 +248,7 @@
 	<!-- <string name="preferences_general_use_collection_browser_summary"></string> -->
 
 	<string name="preferences_sound_category_title">聲音</string>
-	<!-- <string name="preferences_midi_output_port_title"></string> -->
+	<string name="preferences_midi_output_port_title">MIDI 連接埠</string>
 	<!-- <string name="preferences_midi_output_port_summary"></string> -->
 	<!-- <string name="preferences_midi_output_port_summary_empty"></string> -->
 
@@ -257,7 +257,7 @@
 	<!-- =================================================================== -->
 
 	<!-- Confirm dialog -->
-	<!-- <string name="confirm_dlg_title"></string> -->
+	<string name="confirm_dlg_title">確認</string>
 
 	<!-- Tempo dialog -->
 	<string name="tempo_dlg_title">變更節拍</string>
@@ -273,10 +273,10 @@
 	<string name="clef_dlg_clef_value_bass_8">低音譜記號</string>
 	<string name="clef_dlg_clef_value_tenor_8">次中音譜記號</string>
 	<string name="clef_dlg_clef_value_alto_8">中音譜記號</string>
-	<!-- <string name="clef_dlg_clef_value_treble_standard"></string> -->
-	<!-- <string name="clef_dlg_clef_value_bass_standard"></string> -->
-	<!-- <string name="clef_dlg_clef_value_tenor_standard"></string> -->
-	<!-- <string name="clef_dlg_clef_value_alto_standard"></string> -->
+	<string name="clef_dlg_clef_value_treble_standard">高音譜號（標準）</string>
+	<string name="clef_dlg_clef_value_bass_standard">低音譜號（標準）</string>
+	<string name="clef_dlg_clef_value_tenor_standard">次中音譜號（標準）</string>
+	<string name="clef_dlg_clef_value_alto_standard">中音譜號（標準）</string>
 	<string name="clef_dlg_options_apply_to_end">套用這個譜號到結尾</string>
 
 	<!-- Key Signature dialog -->
@@ -337,25 +337,25 @@
 
 	<!-- Track channel dialog -->
 	<string name="track_channel_dlg_channel_label">樂器:</string>
-	<!-- <string name="track_channel_dlg_settings_label"></string> -->
+	<string name="track_channel_dlg_settings_label">樂器</string>
 
 	<!-- Track tuning dialog -->
-	<!-- <string name="track_tuning_dlg_title"></string> -->
-	<!-- <string name="track_tuning_dlg_preset_label"></string> -->
-	<!-- <string name="track_tuning_dlg_strings_label"></string> -->
+	<string name="track_tuning_dlg_title">調音</string>
+	<string name="track_tuning_dlg_preset_label">預設集</string>
+	<string name="track_tuning_dlg_strings_label">弦數</string>
 	<string name="track_tuning_dlg_options_label">選項</string>
-	<!-- <string name="track_tuning_dlg_value_label"></string> -->
-	<!-- <string name="track_tuning_dlg_midi_note_label"></string> -->
-	<!-- <string name="track_tuning_dlg_preview_label"></string> -->
+	<string name="track_tuning_dlg_value_label">數值:</string>
+	<string name="track_tuning_dlg_midi_note_label">MIDI 音符:</string>
+	<string name="track_tuning_dlg_preview_label">標籤:</string>
 	<!-- <string name="track_tuning_dlg_offset_select_value"></string> -->
 	<!-- <string name="track_tuning_dlg_preset_select_value"></string> -->
 	<string name="track_tuning_dlg_error_title">錯誤</string>
-	<!-- <string name="track_tuning_dlg_range_error"></string> -->
-	<!-- <string name="track_tuning_dlg_add_string_title"></string> -->
-	<!-- <string name="track_tuning_dlg_edit_string_title"></string> -->
+	<string name="track_tuning_dlg_range_error">弦數必須介於 %1$d 與 %2$d 之間</string>
+	<string name="track_tuning_dlg_add_string_title">新增弦</string>
+	<string name="track_tuning_dlg_edit_string_title">編輯弦</string>
 
-	<!-- <string name="track_string_count_dlg_title"></string> -->
-	<!-- <string name="track_string_count_dlg_count_label"></string> -->
+	<string name="track_string_count_dlg_title">行數</string>
+	<string name="track_string_count_dlg_count_label">行數:</string>
 
 	<!-- Measure add dialog -->
 	<string name="measure_add_dlg_title">新增小節</string>
@@ -471,20 +471,20 @@
 	<!-- <string name="pickstroke_dlg_title"></string> -->
 	<string name="pickstroke_dlg_direction_label">方式:</string>
 	<string name="pickstroke_dlg_direction_none">無</string>
-	<!-- <string name="pickstroke_dlg_direction_up"></string> -->
-	<!-- <string name="pickstroke_dlg_direction_down"></string> -->
+	<string name="pickstroke_dlg_direction_up">撥片上撥</string>
+	<string name="pickstroke_dlg_direction_down">撥片下撥</string>
 
 	<!-- Channels view -->
-	<!-- <string name="channel_list"></string> -->
+	<string name="channel_list">樂器</string>
 
 	<!-- Channel edit dialog -->
 	<string name="channel_edit_dlg_title">樂器</string>
 	<string name="channel_edit_dlg_name_label">名稱:</string>
-	<!-- <string name="channel_edit_dlg_program_label"></string> -->
+	<string name="channel_edit_dlg_program_label">音色:</string>
 	<!-- <string name="channel_edit_dlg_program_value"></string> -->
-	<!-- <string name="channel_edit_dlg_bank_label"></string> -->
+	<string name="channel_edit_dlg_bank_label">音色庫:</string>
 	<!-- <string name="channel_edit_dlg_bank_value"></string> -->
-	<!-- <string name="channel_edit_dlg_percussion_label"></string> -->
+	<string name="channel_edit_dlg_percussion_label">打擊樂器聲道</string>
 	<string name="channel_edit_dlg_volume_label">音量:</string>
 	<string name="channel_edit_dlg_balance_label">平衡:</string>
 	<string name="channel_edit_dlg_chorus_label">一起發聲:</string>

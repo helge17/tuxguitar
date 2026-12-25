@@ -366,18 +366,18 @@
 
 	<!-- Measure remove dialog -->
 	<string name="measure_remove_dlg_title">Supprimer la mesure</string>
-	<string name="measure_remove_dlg_from_label">De:</string>
-	<string name="measure_remove_dlg_to_label">À:</string>
+	<string name="measure_remove_dlg_from_label">De :</string>
+	<string name="measure_remove_dlg_to_label">À :</string>
 
 	<!-- Measure clean dialog -->
 	<string name="measure_clean_dlg_title">Effacer la mesure</string>
-	<string name="measure_clean_dlg_from_label">De:</string>
-	<string name="measure_clean_dlg_to_label">À:</string>
+	<string name="measure_clean_dlg_from_label">De :</string>
+	<string name="measure_clean_dlg_to_label">À :</string>
 
 	<!-- Measure copy dialog -->
 	<string name="measure_copy_dlg_title">Copier la mesure</string>
-	<string name="measure_copy_dlg_from_label">De:</string>
-	<string name="measure_copy_dlg_to_label">À:</string>
+	<string name="measure_copy_dlg_from_label">De :</string>
+	<string name="measure_copy_dlg_to_label">À :</string>
 	<string name="measure_copy_dlg_options_all_tracks">Toutes les pistes</string>
 
 	<!-- Measure paste dialog -->
@@ -499,7 +499,7 @@
 	<string name="transport_mode_dlg_simple_tempo_percent_label">Pourcentage de tempo :</string>
 	<string name="transport_mode_dlg_simple_loop">Lecture en boucle</string>
 	<string name="transport_mode_dlg_trainer_tempo_percent_from_label">Tempo :</string>
-	<string name="transport_mode_dlg_trainer_tempo_percent_to_label">À:</string>
+	<string name="transport_mode_dlg_trainer_tempo_percent_to_label">À :</string>
 	<string name="transport_mode_dlg_trainer_tempo_increment_label">Incrémenter de :</string>
 	<string name="transport_mode_dlg_loop_range_label">Plage de la boucle</string>
 	<string name="transport_mode_dlg_loop_range_from_label">Lire depuis la mesure :</string>
