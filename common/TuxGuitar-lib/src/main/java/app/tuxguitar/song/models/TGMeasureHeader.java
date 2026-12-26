@@ -79,6 +79,9 @@ public abstract class TGMeasureHeader {
 	 * bitwise value 1 TO 8.
 	 * (1 << AlternativeNumber)
 	 */
+	public void setRepeatAlternative(byte repeatAlternative) {
+		this.setRepeatAlternative((int)(repeatAlternative & 0xFF));	// byte is signed
+	}
 	public void setRepeatAlternative(int repeatAlternative) {
 		this.repeatAlternative = repeatAlternative;
 	}
