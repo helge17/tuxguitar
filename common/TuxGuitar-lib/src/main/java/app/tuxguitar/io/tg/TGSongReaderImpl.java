@@ -180,7 +180,7 @@ public class TGSongReaderImpl extends TGStream implements TGSongReader {
 			if (node != null) {
 				header.setRepeatClose(readInt(node));
 			}
-			byte repeatAlternative = 0;
+			int repeatAlternative = 0;
 			node = getChildNode(nodeMeasureHeader, TAG_REPEAT_ALTERNATIVE);
 			if (node!=null) {
 				node = getChildNode(node, TAG_ALTERNATIVE);
