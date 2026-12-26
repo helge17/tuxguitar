@@ -1,19 +1,19 @@
 @ECHO OFF
+SETLOCAL
 
 ::SCRIPT DIR
-SET "TG_START=%cd%"
-cd %~dp0
-SET "TG_DIR=."
+SET "TG_DIR=%~dp0."
 ::JAVA
-SET "JAVA=jre\bin\java"
+SET "JAVA=%TG_DIR%\jre\bin\java"
+::PATH
+SET "PATH=%TG_DIR%;%PATH%"
 ::LIBRARY_PATH
-SET "JAVA_LIBRARY_PATH=%JAVA_LIBRARY_PATH%;lib\"
+SET "JAVA_LIBRARY_PATH=%JAVA_LIBRARY_PATH%;%TG_DIR%\lib"
 ::CLASSPATH
-SET "JAVA_CLASSPATH=%JAVA_CLASSPATH%;lib\*"
-SET "JAVA_CLASSPATH=%JAVA_CLASSPATH%;share\"
-SET "JAVA_CLASSPATH=%JAVA_CLASSPATH%;dist\"
+SET "JAVA_CLASSPATH=%JAVA_CLASSPATH%;%TG_DIR%\lib\*"
+SET "JAVA_CLASSPATH=%JAVA_CLASSPATH%;%TG_DIR%\share"
+SET "JAVA_CLASSPATH=%JAVA_CLASSPATH%;%TG_DIR%\dist"
 ::MAINCLASS
 SET "TG_MAIN_CLASS=app.tuxguitar.app.TGMainSingleton"
 ::LAUNCH
-%JAVA% -cp %JAVA_CLASSPATH% -Dtuxguitar.home.path=%TG_DIR% -Dtuxguitar.share.path="share" -Djava.library.path=%JAVA_LIBRARY_PATH% %TG_MAIN_CLASS% %1 %2 %3 %4 %5 %6 %7 %8 %9 %10
-cd %TG_START%
+"%JAVA%" -cp "%JAVA_CLASSPATH%" -Dtuxguitar.home.path="%TG_DIR%" -Dtuxguitar.share.path="share" -Djava.library.path="%JAVA_LIBRARY_PATH%" %TG_MAIN_CLASS% %1 %2 %3 %4 %5 %6 %7 %8 %9 %10
