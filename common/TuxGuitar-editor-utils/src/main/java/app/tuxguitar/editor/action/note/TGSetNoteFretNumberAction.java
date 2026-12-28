@@ -35,6 +35,7 @@ public class TGSetNoteFretNumberAction extends TGActionBase  {
 		TGString string = (TGString) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING);
 		TGBeat beat = (TGBeat) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT);
 		TGVoice voice = ((TGVoice) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE));
+		Integer velocity = (Integer) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_VELOCITY);
 		long preciseStart = beat.getPreciseStart();
 		
 		int fret = this.number;
@@ -58,6 +59,7 @@ public class TGSetNoteFretNumberAction extends TGActionBase  {
 		TGNote note = songManager.getFactory().newNote();
 		note.setString(lastAddedString);
 		note.setValue(fret);
+		note.setVelocity(velocity);
 		songManager.getMeasureManager().addNote(beat, note, voice.getIndex());
 		context.setAttribute(ATTRIBUTE_SUCCESS, Boolean.TRUE);
 	}
