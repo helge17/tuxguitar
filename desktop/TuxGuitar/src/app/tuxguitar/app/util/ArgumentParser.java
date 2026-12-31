@@ -2,6 +2,8 @@ package app.tuxguitar.app.util;
 
 import java.io.File;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 import app.tuxguitar.app.ui.TGApplication;
 import app.tuxguitar.util.TGVersion;
@@ -17,10 +19,12 @@ public class ArgumentParser {
 	private String[] arguments;
 	private boolean processAndExit;
 	private URL url;
+	private List<URL> urls;
 
 	public ArgumentParser(String[] arguments){
 		this.arguments = arguments;
 		this.processAndExit = false;
+		this.urls = new ArrayList<URL>();
 		this.parse();
 	}
 
@@ -107,11 +111,12 @@ public class ArgumentParser {
 	private void checkURL(){
 		String propertyUrl = System.getProperty(TG_DEFAULT_URL);
 		if( propertyUrl != null && makeURL( propertyUrl ) ){
+			this.urls.add(this.url);
 			return;
 		}
 		for(int i = 0;i < this.arguments.length;i++){
 			if(makeURL(this.arguments[i])){
-				return;
+				this.urls.add(this.url);
 			}
 		}
 	}
@@ -134,8 +139,8 @@ public class ArgumentParser {
 		return this.processAndExit;
 	}
 
-	public URL getURL() {
-		return this.url;
+	public List<URL> getURLs() {
+		return this.urls;
 	}
 
 	protected void print(String s){

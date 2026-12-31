@@ -102,9 +102,9 @@ public class TuxGuitar {
 		return instance;
 	}
 
-	public void createApplication(final URL url) {
+	public void createApplication(final List<URL> urls) {
 		this.createMainContext();
-		this.createUIContext(url);
+		this.createUIContext(urls);
 	}
 
 	private void createMainContext() {
@@ -117,7 +117,7 @@ public class TuxGuitar {
 		TGVarAdapter.initialize(this.context);
 	}
 
-	private void createUIContext(final URL url) {
+	private void createUIContext(final List<URL> urls) {
 		TGSynchronizer.getInstance(this.context).setController(new TGSynchronizerControllerImpl(this.context));
 
 		UIApplication app = TGApplication.getInstance(TuxGuitar.this.context).getApplication();
@@ -130,7 +130,7 @@ public class TuxGuitar {
 
 				TGSynchronizer.getInstance(TuxGuitar.this.context).executeLater(new Runnable() {
 					public void run() {
-						TuxGuitar.this.startUIContext(url);
+						TuxGuitar.this.startUIContext(urls);
 
 						// close splash screen
 						TGSplash.getInstance(TuxGuitar.this.context).finish();
@@ -140,7 +140,7 @@ public class TuxGuitar {
 		});
 	}
 
-	private void startUIContext(URL url) {
+	private void startUIContext(List<URL> urls) {
 		TGWindow.getInstance(TuxGuitar.this.context).createWindow();
 
 		// Priority 3 ----------------------------------------------//
@@ -159,13 +159,17 @@ public class TuxGuitar {
 		if (getConfig().getBooleanValue(TGConfigKeys.REOPEN_LAST_FILES_ON_STARTUP)) {
 			urlsToOpen.addAll(TGLastOpenFiles.getInstance(this.context).getURLs());
 		}
-		if (url != null && !urlsToOpen.contains(url)) {
-			try {
-				if (!TGFileUtils.isLocalFile(url) || new File(url.toURI()).exists()) {
-					urlsToOpen.add(url);
+		if (urls != null) {
+			for (URL url : urls) {
+				if (url != null && !urlsToOpen.contains(url)) {
+					try {
+						if (!TGFileUtils.isLocalFile(url) || new File(url.toURI()).exists()) {
+							urlsToOpen.add(url);
+						}
+					} catch (Exception e) {
+						// skip invalid URI
+					}
 				}
-			} catch (Exception e) {
-				// skip invalid URI
 			}
 		}
 		this.startSong(urlsToOpen);

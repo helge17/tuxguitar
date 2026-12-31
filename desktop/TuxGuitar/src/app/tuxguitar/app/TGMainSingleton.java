@@ -32,20 +32,20 @@ public class TGMainSingleton {
 			}
 
 			TGMainSingleton tgMainSingleton = new TGMainSingleton();
-			tgMainSingleton.launchSingleton(argumentParser.getURL());
+			tgMainSingleton.launchSingleton(argumentParser.getURLs());
 		} catch (Throwable t) {
 			t.printStackTrace();
 		}
 	}
 
-	private void launchSingleton(URL url) {
+	private void launchSingleton(List<URL> urls) {
 		try {
 			if (this.tryLock()) {
 				this.launchLockThread();
-				this.launchTuxGuitar(url);
+				this.launchTuxGuitar(urls);
 				this.unLock();
 			} else {
-				this.launchClientUrl(url);
+				this.launchClientUrls(urls);
 			}
 			System.exit(0);
 		} catch (Throwable t) {
@@ -53,8 +53,8 @@ public class TGMainSingleton {
 		}
 	}
 
-	private void launchTuxGuitar(URL url) {
-		TuxGuitar.getInstance().createApplication(url);
+	private void launchTuxGuitar(List<URL> urls) {
+		TuxGuitar.getInstance().createApplication(urls);
 	}
 
 	private void joinTuxGuitar(URL url) {
@@ -148,7 +148,19 @@ public class TGMainSingleton {
 		}).start();
 	}
 
-	public void launchClientUrl(URL url) {
+	public void launchClientUrls(List<URL> urls) {
+		if (urls == null || urls.isEmpty()) {
+			// Just bring the main window to the foreground
+			this.launchClientUrl(null);
+		} else {
+			// Open the urls and bring the main window to the foreground
+			for (URL url : urls) {
+				this.launchClientUrl(url);
+			}
+		}
+	}
+
+	private void launchClientUrl(URL url) {
 		try {
 			String urlForm = (url != null ? url.toExternalForm() : EMPTY_URL);
 			File urlFile = this.getUrlFile(new Date().getTime() + "-" + urlForm.hashCode());
