@@ -1729,8 +1729,7 @@ public class TGMeasureManager {
 	 */
 	public void prepareDurationForNewNote(TGBeat beat, int voiceIndex, TGDuration duration) {
 		TGVoice voice = beat.getVoice(voiceIndex);
-		if (duration != null && isFreeForDuration(beat, voiceIndex, duration)
-				&& (voice.isEmpty() || !voice.getDuration().isEqual(duration))) {
+		if (duration != null && !voice.getDuration().isEqual(duration) && isFreeForDuration(beat, voiceIndex, duration)) {
 			voice.setEmpty(false);
 			changeDuration(beat.getMeasure(), beat, duration.clone(getSongManager().getFactory()), voiceIndex, true);
 		}

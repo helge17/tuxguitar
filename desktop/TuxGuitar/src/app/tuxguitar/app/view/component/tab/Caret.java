@@ -10,6 +10,8 @@ import java.util.List;
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.document.TGDocument;
 import app.tuxguitar.app.document.TGDocumentListManager;
+import app.tuxguitar.app.system.config.TGConfigKeys;
+import app.tuxguitar.app.system.config.TGConfigManager;
 import app.tuxguitar.app.util.MidiTickUtil;
 import app.tuxguitar.graphics.control.TGBeatImpl;
 import app.tuxguitar.graphics.control.TGLayout;
@@ -396,13 +398,17 @@ public class Caret {
 	/**
 	 * After moving the caret, select the duration of the current beat.
 	 * Exception: in a measure without any note, keep the selected duration (if it fits), so that it does not need
-	 * to be selected again in each new measure
+	 * to be selected again in each new measure. This can be disabled in settings
 	 */
 	private void updateDuration() {
-		if (this.selectedBeat != null
-				&& !getSongManager().getMeasureManager().isFreeForDuration(this.selectedBeat, getVoice(), this.selectedDuration)) {
+		if (this.selectedBeat != null && !this.isSelectedDurationKept()) {
 			this.selectedDuration.copyFrom(this.selectedBeat.getVoice(getVoice()).getDuration());
 		}
+	}
+
+	private boolean isSelectedDurationKept() {
+		return TGConfigManager.getInstance(this.tablature.getContext()).getBooleanValue(TGConfigKeys.KEEP_DURATION_IN_EMPTY_MEASURE)
+				&& getSongManager().getMeasureManager().isFreeForDuration(this.selectedBeat, getVoice(), this.selectedDuration);
 	}
 
 	public void moveUp() {

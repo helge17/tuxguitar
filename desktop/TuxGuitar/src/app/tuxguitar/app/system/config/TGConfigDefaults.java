@@ -157,6 +157,7 @@ public class TGConfigDefaults{
 		loadProperty(properties, TGConfigKeys.CONFIG_APP_VERSION, "");
 
 		loadProperty(properties, TGConfigKeys.PLAY_WHEN_MOVING, false);
+		loadProperty(properties, TGConfigKeys.KEEP_DURATION_IN_EMPTY_MEASURE, true);
 		loadProperty(properties, TGConfigKeys.CHORD_INSERT_DIAGRAM_ONLY, false);
 
 		loadProperty(properties, TGConfigKeys.SCROLLING_MAX_FPS, 40);
