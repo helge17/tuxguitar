@@ -7,6 +7,7 @@ import app.tuxguitar.document.TGDocumentContextAttributes;
 import app.tuxguitar.editor.action.TGActionBase;
 import app.tuxguitar.song.managers.TGSongManager;
 import app.tuxguitar.song.models.TGBeat;
+import app.tuxguitar.song.models.TGDuration;
 import app.tuxguitar.song.models.TGChord;
 import app.tuxguitar.song.models.TGNote;
 import app.tuxguitar.song.models.TGString;
@@ -37,6 +38,7 @@ public class TGInsertChordAction extends TGActionBase {
 			songManager.getMeasureManager().addChord(beat, chord);
 		}
 		else if(!restBeat || chord.countNotes() > 0 ) {
+			songManager.getMeasureManager().prepareDurationForNewNote(beat, voice.getIndex(), (TGDuration) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_DURATION));
 			// Replace voice notes with chord notes in the tablature
 			voice.clearNotes();
 			Iterator<TGString> it = track.getStrings().iterator();

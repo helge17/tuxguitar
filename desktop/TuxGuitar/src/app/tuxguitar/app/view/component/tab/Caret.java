@@ -394,10 +394,13 @@ public class Caret {
 	}
 
 	/**
-	 * Luego de mover el Caret. cambia la duracion seleccionada por la del componente. solo si lo que resta del compas no esta vacio
+	 * After moving the caret, select the duration of the current beat.
+	 * Exception: in a measure without any note, keep the selected duration (if it fits), so that it does not need
+	 * to be selected again in each new measure
 	 */
 	private void updateDuration() {
-		if (this.selectedBeat != null) {
+		if (this.selectedBeat != null
+				&& !getSongManager().getMeasureManager().isFreeForDuration(this.selectedBeat, getVoice(), this.selectedDuration)) {
 			this.selectedDuration.copyFrom(this.selectedBeat.getVoice(getVoice()).getDuration());
 		}
 	}

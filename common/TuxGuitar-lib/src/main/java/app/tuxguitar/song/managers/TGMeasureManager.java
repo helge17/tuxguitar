@@ -1723,6 +1723,32 @@ public class TGMeasureManager {
 		this.orderBeats(measure);
 	}
 
+	/**
+	 * To be called before creating a note: in a measure without any note, give the selected duration to the beat.
+	 * Else, the duration of the beat is unchanged
+	 */
+	public void prepareDurationForNewNote(TGBeat beat, int voiceIndex, TGDuration duration) {
+		TGVoice voice = beat.getVoice(voiceIndex);
+		if (duration != null && isFreeForDuration(beat, voiceIndex, duration)
+				&& (voice.isEmpty() || !voice.getDuration().isEqual(duration))) {
+			voice.setEmpty(false);
+			changeDuration(beat.getMeasure(), beat, duration.clone(getSongManager().getFactory()), voiceIndex, true);
+		}
+	}
+
+	/**
+	 * Check if the specified voice of the measure contains no note, and if duration fits in the measure from beat position
+	 */
+	public boolean isFreeForDuration(TGBeat beat, int voiceIndex, TGDuration duration) {
+		TGMeasure measure = beat.getMeasure();
+		for (TGBeat measureBeat : measure.getBeats()) {
+			if (!measureBeat.getVoice(voiceIndex).isRestVoice()) {
+				return false;
+			}
+		}
+		return (beat.getPreciseStart() + duration.getPreciseTime() <= measure.getPreciseStart() + measure.getPreciseLength());
+	}
+
 	public void removeVoice(TGVoice voice){
 		voice.setEmpty(true);
 

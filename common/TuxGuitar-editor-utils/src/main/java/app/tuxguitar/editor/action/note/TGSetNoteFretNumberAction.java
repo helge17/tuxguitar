@@ -5,6 +5,7 @@ import app.tuxguitar.document.TGDocumentContextAttributes;
 import app.tuxguitar.editor.action.TGActionBase;
 import app.tuxguitar.song.managers.TGSongManager;
 import app.tuxguitar.song.models.TGBeat;
+import app.tuxguitar.song.models.TGDuration;
 import app.tuxguitar.song.models.TGNote;
 import app.tuxguitar.song.models.TGString;
 import app.tuxguitar.song.models.TGTrack;
@@ -60,6 +61,7 @@ public class TGSetNoteFretNumberAction extends TGActionBase  {
 		note.setString(lastAddedString);
 		note.setValue(fret);
 		note.setVelocity(velocity);
+		songManager.getMeasureManager().prepareDurationForNewNote(beat, voice.getIndex(), (TGDuration) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_DURATION));
 		songManager.getMeasureManager().addNote(beat, note, voice.getIndex());
 		context.setAttribute(ATTRIBUTE_SUCCESS, Boolean.TRUE);
 	}
