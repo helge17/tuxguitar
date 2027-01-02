@@ -2,6 +2,7 @@ package app.tuxguitar.app.view.menu.impl;
 
 import app.tuxguitar.app.TuxGuitar;
 import app.tuxguitar.app.action.impl.insert.TGOpenTextDialogAction;
+import app.tuxguitar.app.action.impl.note.TGCopyBeatToMeasureEndAction;
 import app.tuxguitar.app.action.impl.note.TGOpenBeatMoveDialogAction;
 import app.tuxguitar.app.action.impl.note.TGOpenStrokeDownDialogAction;
 import app.tuxguitar.app.action.impl.note.TGOpenStrokeUpDialogAction;
@@ -42,6 +43,7 @@ public class BeatMenuItem extends TGMenuItem {
 	private UIMenuActionItem insertRestBeat;
 	private UIMenuActionItem deleteNoteOrRest;
 	private UIMenuActionItem cleanBeat;
+	private UIMenuActionItem copyToMeasureEnd;
 	private UIMenuActionItem insertText;
 	private UIMenuActionItem voiceAuto;
 	private UIMenuActionItem voiceUp;
@@ -77,6 +79,9 @@ public class BeatMenuItem extends TGMenuItem {
 
 		this.cleanBeat = this.noteMenuItem.getMenu().createActionItem();
 		this.cleanBeat.addSelectionListener(this.createActionProcessor(TGCleanBeatAction.NAME));
+
+		this.copyToMeasureEnd = this.noteMenuItem.getMenu().createActionItem();
+		this.copyToMeasureEnd.addSelectionListener(this.createActionProcessor(TGCopyBeatToMeasureEndAction.NAME));
 
 		this.noteMenuItem.getMenu().createSeparator();
 
@@ -173,6 +178,7 @@ public class BeatMenuItem extends TGMenuItem {
 		this.insertRestBeat.setEnabled(!running);
 		this.deleteNoteOrRest.setEnabled(!running);
 		this.cleanBeat.setEnabled(!running);
+		this.copyToMeasureEnd.setEnabled(!running && !restBeat);
 		this.voiceAuto.setEnabled(!running && !restBeat);
 		this.voiceUp.setEnabled(!running && !restBeat);
 		this.voiceDown.setEnabled(!running && !restBeat);
@@ -208,6 +214,7 @@ public class BeatMenuItem extends TGMenuItem {
 	public void loadProperties(){
 		setMenuItemTextAndAccelerator(this.noteMenuItem, "beat", null);
 		setMenuItemTextAndAccelerator(this.cleanBeat, "beat.clean", TGCleanBeatAction.NAME);
+		setMenuItemTextAndAccelerator(this.copyToMeasureEnd, "beat.copy-to-measure-end", TGCopyBeatToMeasureEndAction.NAME);
 		setMenuItemTextAndAccelerator(this.insertRestBeat, "beat.insert-rest", TGInsertRestBeatAction.NAME);
 		setMenuItemTextAndAccelerator(this.deleteNoteOrRest, "beat.delete-note-or-rest", TGDeleteNoteOrRestAction.NAME);
 		setMenuItemTextAndAccelerator(this.voiceAuto, "beat.voice-auto", TGSetVoiceAutoAction.NAME);
