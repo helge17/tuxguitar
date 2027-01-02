@@ -1723,6 +1723,100 @@ public class TGMeasureManager {
 		this.orderBeats(measure);
 	}
 
+	/**
+	 * Get the end of the last note of a voice in the measure (start of measure if there is no note)
+	 */
+	private long getNotesPreciseEnd(TGMeasure measure, int voiceIndex) {
+		long end = measure.getPreciseStart();
+		for (TGBeat beat : measure.getBeats()) {
+			TGVoice voice = beat.getVoice(voiceIndex);
+			if (!voice.isEmpty() && !voice.isRestVoice()) {
+				end = Math.max(end, beat.getPreciseStart() + voice.getDuration().getPreciseTime());
+			}
+		}
+		return end;
+	}
+
+	/**
+	 * Check if there is something to copy, and enough space for it after the last note of the same voice in the measure
+	 */
+	public boolean canCopyVoiceToMeasureEnd(TGVoice voice, TGMeasure measure) {
+		return !voice.isEmpty() && !voice.isRestVoice()
+				&& (getNotesPreciseEnd(measure, voice.getIndex()) + voice.getDuration().getPreciseTime()
+						<= measure.getPreciseStart() + measure.getPreciseLength());
+	}
+
+	/**
+	 * Copy notes of a voice right after the last note of the same voice in the specified measure (rests are overwritten)
+	 * Do nothing if there is nothing to copy, or if the copy does not fit in the measure
+	 * @return true if the voice was copied
+	 */
+	public boolean copyVoiceToMeasureEnd(TGVoice voice, TGMeasure measure) {
+		if (!canCopyVoiceToMeasureEnd(voice, measure)) {
+			return false;
+		}
+		TGBeat beat = voice.getBeat();
+		int voiceIndex = voice.getIndex();
+		long copyStart = getNotesPreciseEnd(measure, voiceIndex);
+		long copyEnd = copyStart + voice.getDuration().getPreciseTime();
+
+		// remove rests overlapping the copy. Keep a beat located exactly at the target position, it is re-used
+		for (TGBeat measureBeat : new ArrayList<TGBeat>(measure.getBeats())) {
+			TGVoice measureVoice = measureBeat.getVoice(voiceIndex);
+			long start = measureBeat.getPreciseStart();
+			if (!measureVoice.isEmpty() && start != copyStart && start < copyEnd
+					&& start + measureVoice.getDuration().getPreciseTime() > copyStart && measureVoice.isRestVoice()) {
+				removeVoice(measureVoice);
+			}
+		}
+
+		TGBeat newBeat = getBeatPrecise(measure, copyStart);
+		if (newBeat == null) {
+			newBeat = getSongManager().getFactory().newBeat();
+			newBeat.setPreciseStart(copyStart);
+			addBeat(measure, newBeat);
+		}
+		TGVoice newVoice = voice.clone(getSongManager().getFactory());
+		for (TGNote note : newVoice.getNotes()) {
+			// the copy shall be played, even if original note is tied to a previous one
+			note.setTiedNote(false);
+			// only one note per string, all voices included
+			for (int v = 0; v < newBeat.countVoices(); v++) {
+				TGNote otherNote = getNote(newBeat.getVoice(v), note.getString());
+				if (otherNote != null) {
+					removeNote(otherNote, false);
+				}
+			}
+		}
+		newBeat.setVoice(voiceIndex, newVoice);
+		newBeat.getStroke().copyFrom(beat.getStroke());
+		newBeat.getPickStroke().copyFrom(beat.getPickStroke());
+
+		orderBeats(measure);
+		autoCompleteSilences(measure);
+		orderBeats(measure);
+		return true;
+	}
+
+	/**
+	 * Get the first beat with notes in specified voice after a beat, looking also in following measures
+	 */
+	public TGBeat getNextBeatWithNotes(TGBeat beat, int voiceIndex) {
+		TGMeasure measure = beat.getMeasure();
+		TGBeat next = null;
+		while (next == null && measure != null) {
+			for (TGBeat measureBeat : measure.getBeats()) {
+				TGVoice voice = measureBeat.getVoice(voiceIndex);
+				if (!voice.isEmpty() && !voice.isRestVoice() && measureBeat.getPreciseStart() > beat.getPreciseStart()
+						&& (next == null || measureBeat.getPreciseStart() < next.getPreciseStart())) {
+					next = measureBeat;
+				}
+			}
+			measure = getSongManager().getTrackManager().getNextMeasure(measure);
+		}
+		return next;
+	}
+
 	public void removeVoice(TGVoice voice){
 		voice.setEmpty(true);
 
